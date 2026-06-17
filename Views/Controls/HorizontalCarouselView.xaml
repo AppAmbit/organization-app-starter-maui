@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="organization_app_starter_maui.Views.Controls.HorizontalCarouselView"
+             x:Name="Root">
+
+    <VerticalStackLayout Spacing="8">
+        <VerticalStackLayout Padding="16,0" Spacing="2"
+                              IsVisible="{Binding Source={x:Reference Root}, Path=TitleText, Converter={StaticResource StringNotEmptyConverter}}">
+            <Label Text="{Binding Source={x:Reference Root}, Path=TitleText}"
+                   FontSize="20" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+            <Label Text="{Binding Source={x:Reference Root}, Path=SubtitleText}"
+                   FontSize="11" MaxLines="1"
+                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                   IsVisible="{Binding Source={x:Reference Root}, Path=SubtitleText, Converter={StaticResource StringNotEmptyConverter}}" />
+        </VerticalStackLayout>
+
+        <CollectionView ItemsSource="{Binding Source={x:Reference Root}, Path=ItemsSource}"
+                         ItemTemplate="{Binding Source={x:Reference Root}, Path=ItemTemplate}"
+                         HeightRequest="{Binding Source={x:Reference Root}, Path=ItemsHeight}"
+                         Margin="16,0">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="16"
+                                   SnapPointsType="MandatorySingle" SnapPointsAlignment="Start" />
+            </CollectionView.ItemsLayout>
+        </CollectionView>
+    </VerticalStackLayout>
+</ContentView>

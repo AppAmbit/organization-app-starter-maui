@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:organization_app_starter_maui.ViewModels"
+             xmlns:models="clr-namespace:organization_app_starter_maui.Models"
+             xmlns:common="clr-namespace:organization_app_starter_maui.Views.Controls.Common"
+             x:Class="organization_app_starter_maui.Views.ItemDetailPage"
+             x:DataType="vm:ItemDetailViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16,32,16,64" Spacing="8">
+
+                <ActivityIndicator IsRunning="{Binding IsLoadingBlocks}" IsVisible="{Binding IsLoadingBlocks}"
+                                    Color="{StaticResource Accent}" Margin="0,32,0,0" />
+
+                <VerticalStackLayout IsVisible="{Binding HasBlocks}" Spacing="4" Margin="0,8,0,0"
+                                      BindableLayout.ItemsSource="{Binding Blocks}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:ContentDetailItem">
+                            <common:ContentBlockView />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="{Binding LegacyContent}" FontSize="15" Margin="0,8,0,0" LineBreakMode="WordWrap"
+                       IsVisible="{Binding ShowLegacyContent}"
+                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Back button -->
+        <Border WidthRequest="40" HeightRequest="40" StrokeShape="RoundRectangle 20" StrokeThickness="0"
+                BackgroundColor="#59000000" HorizontalOptions="Start" VerticalOptions="Start"
+                Margin="16,16,0,0">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackTapped" />
+            </Border.GestureRecognizers>
+            <Label Text="←" TextColor="White" FontSize="20" FontAttributes="Bold"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentPage>

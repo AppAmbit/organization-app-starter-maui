@@ -1,0 +1,62 @@
+using AppAmbit.PushNotifications;
+using organization_app_starter_maui.Models;
+
+namespace organization_app_starter_maui.Services;
+
+/// <summary>Wraps `com.AppAmbit.PushNotifications` and persists incoming
+/// notifications into <see cref="NotificationStore"/> — ports the listener wiring
+/// from `src/context/NotificationsContext.tsx`.</summary>
+public class PushNotificationService
+{
+    private readonly NotificationStore _store;
+    private readonly AnalyticsService _analytics;
+    private bool _listenersRegistered;
+
+    public event Action? NotificationsChanged;
+
+    public PushNotificationService(NotificationStore store, AnalyticsService analytics)
+    {
+        _store = store;
+        _analytics = analytics;
+    }
+
+    public bool IsNotificationsEnabled(object context) =>
+        PushNotifications.IsNotificationsEnabled(context);
+
+    public bool HasNotificationPermission(object context) =>
+        PushNotifications.HasNotificationPermission(context);
+
+    public void SetNotificationsEnabled(bool enabled, object context) =>
+        PushNotifications.SetNotificationsEnabled(enabled, context);
+
+    public void RequestNotificationPermission(object context, Action<bool> callback) =>
+        PushNotifications.RequestNotificationPermission(context, callback);
+
+    public void RegisterListeners()
+    {
+        if (_listenersRegistered)
+            return;
+        _listenersRegistered = true;
+
+        PushNotifications.SetForegroundListener(payload => OnPayloadReceived(payload, NotificationSource.Foreground));
+
+        PushNotifications.SetOpenedListener(payload =>
+        {
+            _analytics.NotificationOpened(payload.Title ?? string.Empty, payload.Body ?? string.Empty);
+            OnPayloadReceived(payload, NotificationSource.Opened);
+        });
+
+        PushNotifications.Android.SetBackgroundListener(payload => OnPayloadReceived(payload, NotificationSource.Background));
+    }
+
+    private void OnPayloadReceived(PushNotificationData payload, string source)
+    {
+        _ = HandlePayloadAsync(payload, source);
+    }
+
+    private async Task HandlePayloadAsync(PushNotificationData payload, string source)
+    {
+        await _store.SaveAsync(payload.Title, payload.Body, payload.ImageUrl, payload.Data, source);
+        NotificationsChanged?.Invoke();
+    }
+}

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:organization_app_starter_maui.ViewModels"
+             x:Class="organization_app_starter_maui.Views.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Title="Profile"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <Grid>
+        <ActivityIndicator IsRunning="True" Color="{StaticResource Accent}"
+                            IsVisible="{Binding User, Converter={StaticResource IsNullConverter}}"
+                            HorizontalOptions="Center" VerticalOptions="Center" />
+
+        <ScrollView IsVisible="{Binding User, Converter={StaticResource IsNullConverter}, ConverterParameter=invert}">
+            <VerticalStackLayout Padding="16,48,16,64" Spacing="24">
+
+                <!-- Header: avatar + name + email (no card) -->
+                <VerticalStackLayout HorizontalOptions="Center" Spacing="4" Padding="0,8">
+                    <Border StrokeShape="RoundRectangle 40" StrokeThickness="0"
+                            WidthRequest="80" HeightRequest="80"
+                            BackgroundColor="{StaticResource Accent}"
+                            HorizontalOptions="Center" Margin="0,0,0,12">
+                        <Border.Shadow>
+                            <Shadow Brush="{StaticResource AccentBrush}" Offset="0,4" Radius="12" Opacity="0.35" />
+                        </Border.Shadow>
+                        <Label Text="{Binding Initials}" FontSize="28" FontAttributes="Bold"
+                               TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="{Binding User.Name}" FontSize="24" FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    <Label Text="{Binding User.Email}" FontSize="13"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                </VerticalStackLayout>
+
+                <!-- Account Info section -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="ACCOUNT INFO" FontSize="11" FontAttributes="Bold"
+                           Margin="4,0,0,0"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <VerticalStackLayout>
+                            <!-- Name row -->
+                            <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="10" Padding="14,12">
+                                <Grid WidthRequest="32" HeightRequest="32">
+                                    <Border StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                            BackgroundColor="{StaticResource Accent}" Opacity="0.12" />
+                                    <Label Text="&#xe7fd;" FontFamily="MaterialIcons" FontSize="18"
+                                           TextColor="{StaticResource Accent}"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Grid>
+                                <Label Grid.Column="1" Text="Name" FontSize="15"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                <Label Grid.Column="2" Text="{Binding User.Name}" FontSize="13"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                            </Grid>
+                            <!-- Separator -->
+                            <BoxView HeightRequest="0.5" Margin="56,0,0,0"
+                                     Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+                            <!-- Email row -->
+                            <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="10" Padding="14,12">
+                                <Grid WidthRequest="32" HeightRequest="32">
+                                    <Border StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                            BackgroundColor="{StaticResource Accent}" Opacity="0.12" />
+                                    <Label Text="&#xe158;" FontFamily="MaterialIcons" FontSize="18"
+                                           TextColor="{StaticResource Accent}"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Grid>
+                                <Label Grid.Column="1" Text="Email" FontSize="15"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                                <Label Grid.Column="2" Text="{Binding User.Email}" FontSize="13"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Session section -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="SESSION" FontSize="11" FontAttributes="Bold"
+                           Margin="4,0,0,0"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="10" Padding="14,12">
+                            <Grid WidthRequest="32" HeightRequest="32">
+                                <Border StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                        BackgroundColor="{StaticResource Accent}" Opacity="0.12" />
+                                <Label Text="&#xe9ba;" FontFamily="MaterialIcons" FontSize="18"
+                                       TextColor="{StaticResource Accent}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Grid>
+                            <Label Grid.Column="1" Text="Log Out" FontSize="15"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                            <Label Grid.Column="2" Text="&#xe5cc;" FontFamily="MaterialIcons" FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                        </Grid>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding LogoutCommand}" />
+                        </Border.GestureRecognizers>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Danger Zone section -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="DANGER ZONE" FontSize="11" FontAttributes="Bold"
+                           Margin="4,0,0,0"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                        <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="10" Padding="14,12">
+                            <Grid WidthRequest="32" HeightRequest="32">
+                                <Border StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                        BackgroundColor="{StaticResource Error}" Opacity="0.12" />
+                                <Label Text="&#xe872;" FontFamily="MaterialIcons" FontSize="18"
+                                       TextColor="{StaticResource Error}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Grid>
+                            <Label Grid.Column="1" FontSize="15"
+                                   VerticalOptions="Center"
+                                   TextColor="{StaticResource Error}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsDeleting}" Value="True">
+                                        <Setter Property="Text" Value="Deleting..." />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsDeleting}" Value="False">
+                                        <Setter Property="Text" Value="Delete Account" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Column="2" Text="&#xe5cc;" FontFamily="MaterialIcons" FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                        </Grid>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DeleteAccountCommand}" />
+                        </Border.GestureRecognizers>
+                    </Border>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:auth="clr-namespace:organization_app_starter_maui.Views.Controls.Auth"
+             xmlns:vm="clr-namespace:organization_app_starter_maui.ViewModels.Auth"
+             x:Class="organization_app_starter_maui.Views.Auth.AuthGatePage"
+             x:DataType="vm:AuthGateViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <ScrollView>
+        <Grid MinimumHeightRequest="650">
+        <VerticalStackLayout Padding="20,56,20,48" Spacing="24" VerticalOptions="Center">
+
+            <!-- Login form -->
+            <Border StrokeShape="RoundRectangle 20" StrokeThickness="0" Padding="28"
+                    IsVisible="{Binding IsLoginMode}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,8" Radius="24" Opacity="0.15" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="16">
+                    <auth:AuthCardView Icon="&#xEA77;" TitleText="Welcome back" SubtitleText="Log in to access your profile" />
+
+                    <auth:AuthInputView LabelText="Email" IconGlyph="&#xE0BE;" Placeholder="you@example.com"
+                                         EntryKeyboard="Email"
+                                         Text="{Binding Login.Email}" ErrorText="{Binding Login.EmailError}" />
+
+                    <auth:AuthInputView LabelText="Password" IconGlyph="&#xE897;" IsSecure="True" Placeholder="••••••••"
+                                         Text="{Binding Login.Password}" ErrorText="{Binding Login.PasswordError}" />
+
+                    <auth:AuthButtonView LabelText="Log In" Command="{Binding Login.SubmitCommand}" IsLoading="{Binding Login.IsLoading}" />
+
+                    <auth:AuthButtonView LabelText="Don't have an account? Register" Variant="ghost"
+                                          Command="{Binding SwitchToRegisterCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Register form -->
+            <Border StrokeShape="RoundRectangle 20" StrokeThickness="0" Padding="28"
+                    IsVisible="{Binding IsLoginMode, Converter={StaticResource InvertedBoolConverter}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,8" Radius="24" Opacity="0.15" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="16">
+                    <auth:AuthCardView Icon="&#xE7FE;" TitleText="Create account" SubtitleText="Sign up to set up your profile" />
+
+                    <auth:AuthInputView LabelText="Name" IconGlyph="&#xE7FD;" Placeholder="Your name"
+                                         Text="{Binding Register.Name}" ErrorText="{Binding Register.NameError}" />
+
+                    <auth:AuthInputView LabelText="Email" IconGlyph="&#xE0BE;" Placeholder="you@example.com"
+                                         EntryKeyboard="Email"
+                                         Text="{Binding Register.Email}" ErrorText="{Binding Register.EmailError}" />
+
+                    <auth:AuthInputView LabelText="Password" IconGlyph="&#xE897;" IsSecure="True" Placeholder="At least 6 characters"
+                                         Text="{Binding Register.Password}" ErrorText="{Binding Register.PasswordError}" />
+
+                    <auth:AuthInputView LabelText="Confirm password" IconGlyph="&#xE897;" IsSecure="True" Placeholder="Re-enter your password"
+                                         Text="{Binding Register.ConfirmPassword}" ErrorText="{Binding Register.ConfirmPasswordError}" />
+
+                    <auth:AuthButtonView LabelText="Register" Command="{Binding Register.SubmitCommand}" IsLoading="{Binding Register.IsLoading}" />
+
+                    <auth:AuthButtonView LabelText="Already have an account? Log in" Variant="ghost"
+                                          Command="{Binding SwitchToLoginCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>

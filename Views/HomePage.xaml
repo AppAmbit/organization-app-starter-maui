@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:organization_app_starter_maui.ViewModels"
+             xmlns:models="clr-namespace:organization_app_starter_maui.Models"
+             xmlns:cards="clr-namespace:organization_app_starter_maui.Views.Controls.Cards"
+             xmlns:carousels="clr-namespace:organization_app_starter_maui.Views.Controls"
+             xmlns:common="clr-namespace:organization_app_starter_maui.Views.Controls.Common"
+             xmlns:selectors="clr-namespace:organization_app_starter_maui.Views.Selectors"
+             x:Class="organization_app_starter_maui.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="Home"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="FeaturedSectionTemplate" x:DataType="{x:Null}">
+            <CarouselView ItemsSource="{Binding Collection}" HeightRequest="480" Loop="False">
+                <CarouselView.ItemTemplate>
+                    <DataTemplate x:DataType="{x:Null}">
+                        <cards:FeaturedCardView TapCommand="{Binding BindingContext.SelectItemCommand, Source={x:Reference HomeRoot}}" />
+                    </DataTemplate>
+                </CarouselView.ItemTemplate>
+            </CarouselView>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SingleLargeSectionTemplate" x:DataType="{x:Null}">
+            <cards:SingleLargeCardView TapCommand="{Binding BindingContext.SelectItemCommand, Source={x:Reference HomeRoot}}" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="LargeCarouselSectionTemplate" x:DataType="{x:Null}">
+            <VerticalStackLayout Margin="0,32,0,0">
+                <carousels:HorizontalCarouselView ItemsSource="{Binding Collection}" ItemsHeight="220">
+                    <carousels:HorizontalCarouselView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Null}">
+                            <cards:LargeCardView TapCommand="{Binding BindingContext.SelectItemCommand, Source={x:Reference HomeRoot}}" />
+                        </DataTemplate>
+                    </carousels:HorizontalCarouselView.ItemTemplate>
+                </carousels:HorizontalCarouselView>
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SmallCarouselSectionTemplate" x:DataType="{x:Null}">
+            <VerticalStackLayout Margin="0,32,0,0">
+                <carousels:HorizontalCarouselView ItemsSource="{Binding Collection}"
+                                                   TitleText="{Binding Title}"
+                                                   SubtitleText="{Binding Subtitle}"
+                                                   ItemsHeight="170">
+                    <carousels:HorizontalCarouselView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Null}">
+                            <cards:SmallCardView TapCommand="{Binding BindingContext.SelectItemCommand, Source={x:Reference HomeRoot}}" />
+                        </DataTemplate>
+                    </carousels:HorizontalCarouselView.ItemTemplate>
+                </carousels:HorizontalCarouselView>
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <selectors:HomeSectionTemplateSelector x:Key="SectionTemplateSelector"
+                                                FeaturedTemplate="{StaticResource FeaturedSectionTemplate}"
+                                                SingleLargeTemplate="{StaticResource SingleLargeSectionTemplate}"
+                                                LargeCarouselTemplate="{StaticResource LargeCarouselSectionTemplate}"
+                                                SmallCarouselTemplate="{StaticResource SmallCarouselSectionTemplate}" />
+    </ContentPage.Resources>
+
+    <Grid x:Name="HomeRoot" RowDefinitions="56,*">
+
+        <!-- Sticky header -->
+        <Grid Grid.Row="0" BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+            <Label Text="MyApp" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+            <BoxView VerticalOptions="End" HeightRequest="1"
+                     BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+        </Grid>
+
+        <!-- Loading skeletons -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsLoading}">
+            <VerticalStackLayout Padding="16" Spacing="24">
+                <common:FeaturedCardSkeletonView HeightRequest="280" />
+                <common:LargeCardSkeletonView HeightRequest="164" />
+                <common:LargeCardSkeletonView HeightRequest="164" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Error state -->
+        <VerticalStackLayout Grid.Row="1" Padding="32" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center"
+                              IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}">
+            <Label Text="Oops, something went wrong" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+            <Label Text="{Binding ErrorMessage}" FontSize="13" HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+        </VerticalStackLayout>
+
+        <!-- Content -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource SectionTemplateSelector}">
+            <CollectionView.IsVisible>
+                <MultiBinding Converter="{StaticResource AllFalseConverter}">
+                    <Binding Path="IsLoading" />
+                    <Binding Path="ErrorMessage" Converter="{StaticResource StringNotEmptyConverter}" />
+                </MultiBinding>
+            </CollectionView.IsVisible>
+            <CollectionView.EmptyView>
+                <common:EmptyStateView TitleText="No content found" MessageText="There is no content available right now." />
+            </CollectionView.EmptyView>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="64" Color="Transparent" BackgroundColor="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

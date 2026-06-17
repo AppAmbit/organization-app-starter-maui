@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:common="clr-namespace:organization_app_starter_maui.Views.Controls.Common"
+             x:Class="organization_app_starter_maui.Views.Controls.Common.FeaturedCardSkeletonView">
+
+    <Border StrokeShape="RoundRectangle 24" StrokeThickness="0"
+            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+        <VerticalStackLayout>
+            <common:SkeletonView HeightRequest="220" CornerRadius="24" />
+            <VerticalStackLayout Padding="16" Spacing="8">
+                <common:SkeletonView WidthRequest="120" HeightRequest="16" HorizontalOptions="Start" />
+                <common:SkeletonView HeightRequest="22" Margin="0,8,0,0" />
+                <common:SkeletonView HeightRequest="22" Margin="0,4,0,0" WidthRequest="220" HorizontalOptions="Start" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>
