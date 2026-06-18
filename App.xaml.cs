@@ -1,5 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using organization_app_starter_maui.Services;
+#if ANDROID
+using AppAmbit.PushNotifications;
+#endif
 
 namespace organization_app_starter_maui;
 
@@ -17,7 +20,22 @@ public partial class App : Application
     {
         var window = new Window(_services.GetRequiredService<AppShell>());
         _ = RestoreSessionAsync();
+
+        ProcessLaunchNotification();
+
+        window.Resumed += (_, _) =>
+            _services.GetRequiredService<PushNotificationService>().NotifyRefresh();
+
         return window;
+    }
+
+    private void ProcessLaunchNotification()
+    {
+#if ANDROID
+        var activity = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity;
+        if (activity?.Intent != null)
+            PushNotifications.Android.HandleNotificationOpened(activity.Intent);
+#endif
     }
 
     private async Task RestoreSessionAsync()

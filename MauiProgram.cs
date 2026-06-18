@@ -11,6 +11,8 @@ namespace organization_app_starter_maui;
 
 public static class MauiProgram
 {
+    public static IServiceProvider Services { get; private set; } = null!;
+
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
@@ -70,6 +72,8 @@ public static class MauiProgram
         services.AddSingleton<AppShell>();
         services.AddSingleton<App>();
 
-        return builder.Build();
+        var app = builder.Build();
+        Services = app.Services;
+        return app;
     }
 }

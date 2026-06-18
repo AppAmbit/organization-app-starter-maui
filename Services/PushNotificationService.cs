@@ -46,8 +46,12 @@ public class PushNotificationService
             OnPayloadReceived(payload, NotificationSource.Opened);
         });
 
+#if ANDROID
         PushNotifications.Android.SetBackgroundListener(payload => OnPayloadReceived(payload, NotificationSource.Background));
+#endif
     }
+
+    public void NotifyRefresh() => NotificationsChanged?.Invoke();
 
     private void OnPayloadReceived(PushNotificationData payload, string source)
     {

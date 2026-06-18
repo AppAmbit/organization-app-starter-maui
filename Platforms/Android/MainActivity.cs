@@ -14,6 +14,7 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnCreate(savedInstanceState);
         PushNotifications.Start(this);
+        PushNotifications.Android.HandleNotificationOpened(Intent);
         _ = RequestNotificationPermissionAsync();
     }
 
