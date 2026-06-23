@@ -154,4 +154,18 @@ public class NotificationStore
             _lock.Release();
         }
     }
+
+    public async Task ClearAsync()
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            _cache.Clear();
+            await PersistAsync();
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
 }

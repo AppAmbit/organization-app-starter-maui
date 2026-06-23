@@ -18,7 +18,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
-            .UseAppAmbit("<YOUR-APPKEY>")
+            .UseAppAmbit(EnvConfig.AppKey)
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -32,9 +32,6 @@ public static class MauiProgram
 
         var services = builder.Services;
 
-        // Infrastructure
-        services.AddSingleton<AppSession>();
-
         // Services
         services.AddSingleton<AuthService>();
         services.AddSingleton<NotificationStore>();
@@ -42,6 +39,9 @@ public static class MauiProgram
         services.AddSingleton<SessionService>();
         services.AddSingleton<PushNotificationService>();
         services.AddSingleton<CmsService>();
+
+        // Infrastructure (AppSession depends on SessionService)
+        services.AddSingleton<AppSession>();
 
         // ViewModels (Auth)
         services.AddTransient<LoginViewModel>();

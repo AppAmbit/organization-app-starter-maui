@@ -81,8 +81,10 @@ public partial class RegisterViewModel : ObservableObject
         {
             var user = await _authService.RegisterAsync(Name, Email, Password);
             var session = await _sessionService.CreateSessionAsync(user);
-            await _sessionService.SaveSessionLocallyAsync(session);
-            _analytics.UserRegistered(user.Email);
+            await Task.WhenAll(
+                _sessionService.SaveSessionLocallyAsync(session),
+                Task.Run(() => _analytics.UserRegistered(user.Email))
+            );
             _session.SetUser(user);
             await Shell.Current.GoToAsync("//Main");
         }

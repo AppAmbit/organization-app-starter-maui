@@ -56,8 +56,10 @@ public partial class LoginViewModel : ObservableObject
         {
             var user = await _authService.LoginAsync(Email, Password);
             var session = await _sessionService.CreateSessionAsync(user);
-            await _sessionService.SaveSessionLocallyAsync(session);
-            _analytics.UserLoggedIn(user.Email);
+            await Task.WhenAll(
+                _sessionService.SaveSessionLocallyAsync(session),
+                Task.Run(() => _analytics.UserLoggedIn(user.Email))
+            );
             _session.SetUser(user);
             await Shell.Current.GoToAsync("//Main");
         }

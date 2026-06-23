@@ -13,13 +13,15 @@ public partial class ProfileViewModel : ObservableObject
     private readonly AuthService _authService;
     private readonly SessionService _sessionService;
     private readonly AnalyticsService _analytics;
+    private readonly NotificationStore _notificationStore;
 
-    public ProfileViewModel(AppSession session, AuthService authService, SessionService sessionService, AnalyticsService analytics)
+    public ProfileViewModel(AppSession session, AuthService authService, SessionService sessionService, AnalyticsService analytics, NotificationStore notificationStore)
     {
         _session = session;
         _authService = authService;
         _sessionService = sessionService;
         _analytics = analytics;
+        _notificationStore = notificationStore;
         _session.Changed += () =>
         {
             User = _session.CurrentUser;
@@ -42,12 +44,16 @@ public partial class ProfileViewModel : ObservableObject
     private async Task LogoutAsync()
     {
         var local = await _sessionService.GetLocalSessionAsync();
-        if (local is not null)
-        {
-            try { await _sessionService.DeleteSessionAsync(local.Token); } catch { }
-        }
-        _sessionService.ClearLocalSession();
-        _analytics.UserLoggedOut();
+
+        await Task.WhenAll(
+            Task.Run(() => _sessionService.ClearLocalSession()),
+            local is not null
+                ? _sessionService.DeleteSessionAsync(local.Token)
+                : Task.CompletedTask,
+            SafeAsync(() => _notificationStore.ClearAsync()),
+            Task.Run(() => _analytics.UserLoggedOut())
+        );
+
         _session.SetUser(null);
         await Shell.Current.GoToAsync($"//{nameof(Views.Auth.AuthGatePage)}");
     }
@@ -71,10 +77,15 @@ public partial class ProfileViewModel : ObservableObject
         IsDeleting = true;
         try
         {
-            try { await _sessionService.DeleteAllUserSessionsAsync(currentUser.Id); } catch { }
+            await _sessionService.DeleteAllUserSessionsAsync(currentUser.Id);
             await _authService.DeleteUserAsync(currentUser.Id);
-            _sessionService.ClearLocalSession();
-            _analytics.AccountDeleted(currentUser.Email);
+
+            await Task.WhenAll(
+                Task.Run(() => _sessionService.ClearLocalSession()),
+                SafeAsync(() => _notificationStore.ClearAsync()),
+                Task.Run(() => _analytics.AccountDeleted(currentUser.Email))
+            );
+
             _session.SetUser(null);
             await Shell.Current.GoToAsync($"//{nameof(Views.Auth.AuthGatePage)}");
         }
@@ -86,6 +97,11 @@ public partial class ProfileViewModel : ObservableObject
         {
             IsDeleting = false;
         }
+    }
+
+    private static async Task SafeAsync(Func<Task> action)
+    {
+        try { await action(); } catch { }
     }
 
     private static string GetInitials(string name)

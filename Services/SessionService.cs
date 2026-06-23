@@ -1,25 +1,16 @@
 using System.Security.Cryptography;
 using System.Text;
 using AppAmbit;
-using AppAmbit.Attributes;
 using Newtonsoft.Json;
 using organization_app_starter_maui.Models;
 
 namespace organization_app_starter_maui.Services;
 
-public class SessionRecord
+public static class AuthConstants
 {
-    [DbColumn("token")]
-    public string Token { get; set; } = string.Empty;
-
-    [DbColumn("user_id")]
-    public int UserId { get; set; }
-
-    [DbColumn("created_at")]
-    public string CreatedAt { get; set; } = string.Empty;
-
-    [DbColumn("expires_at")]
-    public string ExpiresAt { get; set; } = string.Empty;
+    public const string UsersTable = "users";
+    public const int SessionExpiryDays = 30;
+    public const string SessionInstalledKey = "session_installed";
 }
 
 public class LocalSession
@@ -36,30 +27,12 @@ public class RestoreResult
     public required Task<bool> OnInvalidated { get; init; }
 }
 
-/// <summary>Ports `src/services/SessionService.ts` — manages session tokens with
-/// local secure storage (Keychain/EncryptedSharedPreferences) + remote AppAmbit DB.</summary>
+/// <summary>Ports `session_service.dart` — manages session tokens with
+/// local secure storage + remote AppAmbit DB (token hash on users table).</summary>
 public class SessionService
 {
-    private const string Table = "sessions";
     private const string SecureStorageKey = "session";
-    private const string InstalledKey = "session_installed";
-    private const int SessionExpiryDays = 5;
-    private bool _initialized;
-
-    private async Task EnsureTableAsync()
-    {
-        if (_initialized)
-            return;
-
-        await AppAmbitDb.Execute(
-            "CREATE TABLE IF NOT EXISTS sessions (" +
-            "token TEXT PRIMARY KEY, " +
-            "user_id INTEGER NOT NULL, " +
-            "created_at TEXT NOT NULL, " +
-            "expires_at TEXT NOT NULL)");
-
-        _initialized = true;
-    }
+    private const string InstalledKey = AuthConstants.SessionInstalledKey;
 
     private static string GenerateToken()
     {
@@ -71,21 +44,24 @@ public class SessionService
         return sb.ToString();
     }
 
+    private static string HashToken(string token)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+        var sb = new StringBuilder(bytes.Length * 2);
+        foreach (var b in bytes)
+            sb.Append(b.ToString("x2"));
+        return sb.ToString();
+    }
+
     public async Task<LocalSession> CreateSessionAsync(AuthUser user)
     {
-        await EnsureTableAsync();
-
         var token = GenerateToken();
-        var now = DateTime.UtcNow;
-        var expiresAt = now.AddDays(SessionExpiryDays);
+        var tokenHash = HashToken(token);
+        var expiresAt = DateTime.UtcNow.AddDays(AuthConstants.SessionExpiryDays);
 
-        await AppAmbitDb.From<SessionRecord>(Table).Insert(new Dictionary<string, object?>
-        {
-            ["token"] = token,
-            ["user_id"] = user.Id,
-            ["created_at"] = now.ToString("o"),
-            ["expires_at"] = expiresAt.ToString("o"),
-        });
+        await AppAmbitDb.Execute(
+            $"UPDATE {AuthConstants.UsersTable} SET token = ?, expires_at = ? WHERE id = ?",
+            new object[] { tokenHash, expiresAt.ToString("o"), user.Id });
 
         return new LocalSession
         {
@@ -100,19 +76,21 @@ public class SessionService
     {
         try
         {
-            await EnsureTableAsync();
-
-            var session = await AppAmbitDb.From<SessionRecord>(Table)
-                .Where("token", token)
-                .Where("user_id", userId)
+            var tokenHash = HashToken(token);
+            var user = await AppAmbitDb.From<UserRecord>(AuthConstants.UsersTable)
+                .Where("id", userId)
+                .Where("token", tokenHash)
                 .First();
 
-            if (session is null)
+            if (user is null)
                 return false;
 
-            if (DateTime.Parse(session.ExpiresAt).ToUniversalTime() < DateTime.UtcNow)
+            if (user.ExpiresAt is null)
+                return false;
+
+            if (DateTime.Parse(user.ExpiresAt).ToUniversalTime() < DateTime.UtcNow)
             {
-                await DeleteSessionAsync(token);
+                await ClearTokenInDbAsync(userId);
                 return false;
             }
 
@@ -126,18 +104,53 @@ public class SessionService
 
     public async Task DeleteSessionAsync(string token)
     {
-        await EnsureTableAsync();
-        await AppAmbitDb.From<SessionRecord>(Table)
-            .Where("token", token)
-            .Delete();
+        try
+        {
+            var tokenHash = HashToken(token);
+            await AppAmbitDb.Execute(
+                $"UPDATE {AuthConstants.UsersTable} SET token = NULL, expires_at = NULL WHERE token = ?",
+                new object[] { tokenHash });
+        }
+        catch { }
     }
 
     public async Task DeleteAllUserSessionsAsync(int userId)
     {
-        await EnsureTableAsync();
-        await AppAmbitDb.From<SessionRecord>(Table)
-            .Where("user_id", userId)
-            .Delete();
+        try
+        {
+            await ClearTokenInDbAsync(userId);
+        }
+        catch { }
+    }
+
+    private static async Task ClearTokenInDbAsync(int userId)
+    {
+        await AppAmbitDb.Execute(
+            $"UPDATE {AuthConstants.UsersTable} SET token = NULL, expires_at = NULL WHERE id = ?",
+            new object[] { userId });
+    }
+
+    private async Task RejuvenateSessionAsync(LocalSession session)
+    {
+        try
+        {
+            var tokenHash = HashToken(session.Token);
+            var newExpiresAt = DateTime.UtcNow.AddDays(AuthConstants.SessionExpiryDays);
+
+            await AppAmbitDb.Execute(
+                $"UPDATE {AuthConstants.UsersTable} SET expires_at = ? WHERE token = ?",
+                new object[] { newExpiresAt.ToString("o"), tokenHash });
+
+            var rejuvenated = new LocalSession
+            {
+                Token = session.Token,
+                UserId = session.UserId,
+                ExpiresAt = new DateTimeOffset(newExpiresAt).ToUnixTimeMilliseconds(),
+                User = session.User,
+            };
+            await SaveSessionLocallyAsync(rejuvenated);
+        }
+        catch { }
     }
 
     public async Task SaveSessionLocallyAsync(LocalSession session)
@@ -165,7 +178,11 @@ public class SessionService
 
     public void ClearLocalSession()
     {
-        SecureStorage.Remove(SecureStorageKey);
+        try
+        {
+            SecureStorage.Remove(SecureStorageKey);
+        }
+        catch { }
     }
 
     private static void ClearSecureStorageOnFreshInstall()
@@ -189,9 +206,11 @@ public class SessionService
         if (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() > local.ExpiresAt)
         {
             ClearLocalSession();
-            _ = DeleteSessionAsync(local.Token);
+            _ = ClearTokenInDbAsync(local.UserId);
             return null;
         }
+
+        _ = RejuvenateSessionAsync(local);
 
         var onInvalidated = ValidateSessionRemoteAsync(local.Token, local.UserId)
             .ContinueWith(t =>
@@ -202,5 +221,13 @@ public class SessionService
             });
 
         return new RestoreResult { User = local.User, OnInvalidated = onInvalidated };
+    }
+
+    public async Task<bool> ValidateCurrentSessionAsync()
+    {
+        var local = await GetLocalSessionAsync();
+        if (local is null)
+            return false;
+        return await ValidateSessionRemoteAsync(local.Token, local.UserId);
     }
 }

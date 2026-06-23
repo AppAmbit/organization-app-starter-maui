@@ -53,6 +53,43 @@ public class PushNotificationService
 
     public void NotifyRefresh() => NotificationsChanged?.Invoke();
 
+    /// <summary>Ports the permission flow from Flutter's AppShell.initState —
+    /// checks existing permission, requests if needed, then enables push.</summary>
+    public async Task RequestPermissionAndEnableAsync()
+    {
+#if ANDROID
+        var context = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity!;
+
+        if (PushNotifications.HasNotificationPermission(context))
+        {
+            await Task.Delay(2000);
+            PushNotifications.SetNotificationsEnabled(true, context);
+            return;
+        }
+
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            var status = await Permissions.RequestAsync<Permissions.PostNotifications>();
+            if (status == PermissionStatus.Granted)
+            {
+                await Task.Delay(2000);
+                PushNotifications.SetNotificationsEnabled(true, context);
+            }
+        }
+        else
+        {
+            var tcs = new TaskCompletionSource<bool>();
+            PushNotifications.RequestNotificationPermission(context, granted => tcs.TrySetResult(granted));
+            var granted = await tcs.Task;
+            if (granted)
+            {
+                await Task.Delay(2000);
+                PushNotifications.SetNotificationsEnabled(true, context);
+            }
+        }
+#endif
+    }
+
     private void OnPayloadReceived(PushNotificationData payload, string source)
     {
         _ = HandlePayloadAsync(payload, source);

@@ -8,7 +8,7 @@ namespace organization_app_starter_maui.Services;
 
 public class EmailAlreadyExistsException : Exception
 {
-    public EmailAlreadyExistsException() : base("Email already exists") { }
+    public EmailAlreadyExistsException() : base("An account with this email already exists") { }
 }
 
 public class InvalidCredentialsException : Exception
@@ -34,6 +34,12 @@ public class UserRecord
 
     [DbColumn("created_at")]
     public string CreatedAt { get; set; } = string.Empty;
+
+    [DbColumn("token")]
+    public string? Token { get; set; }
+
+    [DbColumn("expires_at")]
+    public string? ExpiresAt { get; set; }
 }
 
 /// <summary>Ports `src/services/AuthDB.ts`.</summary>
@@ -53,14 +59,20 @@ public class AuthService
             "name TEXT NOT NULL, " +
             "email TEXT NOT NULL UNIQUE, " +
             "password_hash TEXT NOT NULL, " +
-            "created_at TEXT NOT NULL)");
+            "created_at TEXT NOT NULL, " +
+            "token TEXT, " +
+            "expires_at TEXT)");
+
+        try { await AppAmbitDb.Execute("ALTER TABLE users ADD COLUMN token TEXT"); } catch { }
+        try { await AppAmbitDb.Execute("ALTER TABLE users ADD COLUMN expires_at TEXT"); } catch { }
 
         _initialized = true;
     }
 
-    private static string HashPassword(string password)
+    private static string HashPassword(string password, string email)
     {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(password));
+        var salted = $"{email.Trim().ToLowerInvariant()}:{password}";
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(salted));
         var sb = new StringBuilder(bytes.Length * 2);
         foreach (var b in bytes)
             sb.Append(b.ToString("x2"));
@@ -79,28 +91,24 @@ public class AuthService
         await EnsureTableAsync();
 
         var normalizedEmail = email.Trim().ToLowerInvariant();
+        var trimmedName = name.Trim();
+        var hash = HashPassword(password, normalizedEmail);
+        var createdAt = DateTime.UtcNow.ToString("o");
 
-        var existing = await AppAmbitDb.From<UserRecord>(Table)
-            .Where("email", normalizedEmail)
-            .First();
-        if (existing is not null)
+        var result = await AppAmbitDb.Execute(
+            $"INSERT INTO {Table} (name, email, password_hash, created_at) " +
+            "SELECT ?, ?, ?, ? WHERE NOT EXISTS " +
+            $"(SELECT 1 FROM {Table} WHERE email = ?)",
+            new object[] { trimmedName, normalizedEmail, hash, createdAt, normalizedEmail });
+
+        if (result.RowsWritten == 0)
             throw new EmailAlreadyExistsException();
-
-        await AppAmbitDb.From<UserRecord>(Table).Insert(new Dictionary<string, object>
-        {
-            ["name"] = name.Trim(),
-            ["email"] = normalizedEmail,
-            ["password_hash"] = HashPassword(password),
-            ["created_at"] = DateTime.UtcNow.ToString("o"),
-        });
 
         var created = await AppAmbitDb.From<UserRecord>(Table)
             .Where("email", normalizedEmail)
             .First();
-        if (created is null)
-            throw new Exception("Failed to create user");
 
-        return ToAuthUser(created);
+        return ToAuthUser(created!);
     }
 
     public async Task DeleteUserAsync(int userId)
@@ -121,7 +129,7 @@ public class AuthService
             .Where("email", normalizedEmail)
             .First();
 
-        if (user is null || user.PasswordHash != HashPassword(password))
+        if (user is null || user.PasswordHash != HashPassword(password, normalizedEmail))
             throw new InvalidCredentialsException();
 
         return ToAuthUser(user);

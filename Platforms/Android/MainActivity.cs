@@ -15,21 +15,6 @@ public class MainActivity : MauiAppCompatActivity
         base.OnCreate(savedInstanceState);
         PushNotifications.Start(this);
         PushNotifications.Android.HandleNotificationOpened(Intent);
-        _ = RequestNotificationPermissionAsync();
-    }
-
-    // Uses MAUI's built-in Permissions API (guaranteed to surface the system dialog on
-    // Android 13+) instead of the SDK wrapper, which requires onRequestPermissionsResult
-    // forwarding that may not be wired up. POST_NOTIFICATIONS must also be declared in
-    // AndroidManifest.xml or Android silently denies without showing a dialog.
-    private async Task RequestNotificationPermissionAsync()
-    {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(33))
-            return;
-
-        var status = await Permissions.RequestAsync<Permissions.PostNotifications>();
-        if (status == PermissionStatus.Granted)
-            PushNotifications.SetNotificationsEnabled(true, this);
     }
 
     protected override void OnDestroy()

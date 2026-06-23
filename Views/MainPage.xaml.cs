@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using organization_app_starter_maui.Services;
 
 namespace organization_app_starter_maui.Views;
 
@@ -28,6 +29,7 @@ public partial class MainPage : ContentPage
         {
             _initialized = true;
             SelectTab(0);
+            _ = _services.GetRequiredService<PushNotificationService>().RequestPermissionAndEnableAsync();
         }
     }
 

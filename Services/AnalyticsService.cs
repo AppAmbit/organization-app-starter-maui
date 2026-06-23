@@ -23,7 +23,7 @@ public class AnalyticsService
         });
 
     public void AccountDeleted(string email) =>
-        Analytics.TrackEvent("Account Deleted", new Dictionary<string, string> { ["email"] = email });
+        Analytics.TrackEvent("User Deleted Account", new Dictionary<string, string> { ["email"] = email });
 
     public void CategorySelected(string category) =>
         Analytics.TrackEvent("Category Selected", new Dictionary<string, string> { ["category"] = category });
