@@ -12,3 +12,8 @@ obj/
 ### XamarinStudio ###
 *.userprefs
 .packages
+.DS_Store
+
+### AI
+CLAUDE.md
+AGENTS.md

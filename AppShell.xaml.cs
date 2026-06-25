@@ -7,16 +7,39 @@ namespace organization_app_starter_maui;
 
 public partial class AppShell : Shell
 {
+    private readonly AppSession _appSession;
+    private bool _initialRouteResolved;
+    private bool _shellReady;
+
     public AppShell(IServiceProvider services)
     {
         InitializeComponent();
+        _appSession = services.GetRequiredService<AppSession>();
 
         AuthGateContent.ContentTemplate = new DataTemplate(() => services.GetRequiredService<AuthGatePage>());
         MainContent.ContentTemplate     = new DataTemplate(() => services.GetRequiredService<MainPage>());
 
         Routing.RegisterRoute(nameof(ItemDetailPage), new ServiceRouteFactory<ItemDetailPage>());
 
-        services.GetRequiredService<PushNotificationService>().RegisterListeners();
+        _appSession.Changed += () => MainThread.BeginInvokeOnMainThread(ResolveInitialRoute);
+    }
+
+    protected override void OnNavigated(ShellNavigatedEventArgs args)
+    {
+        base.OnNavigated(args);
+        _shellReady = true;
+        ResolveInitialRoute();
+    }
+
+    private void ResolveInitialRoute()
+    {
+        if (_initialRouteResolved || !_shellReady || _appSession.Loading)
+            return;
+
+        _initialRouteResolved = true;
+
+        if (_appSession.IsLoggedIn)
+            MainThread.BeginInvokeOnMainThread(() => _ = GoToAsync("//Main"));
     }
 }
 

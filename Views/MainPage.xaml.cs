@@ -8,6 +8,7 @@ public partial class MainPage : ContentPage
 {
     private readonly IServiceProvider _services;
     private readonly ContentPage?[] _pages = new ContentPage[6];
+    private readonly View?[] _tabViews = new View[6];
     private int _selectedIndex = -1;
     private bool _initialized;
 
@@ -51,7 +52,7 @@ public partial class MainPage : ContentPage
 
         if (_pages[index] is null)
         {
-            _pages[index] = index switch
+            ContentPage page = index switch
             {
                 0 => _services.GetRequiredService<HomePage>(),
                 1 => _services.GetRequiredService<CategoriesPage>(),
@@ -61,23 +62,18 @@ public partial class MainPage : ContentPage
                 5 => _services.GetRequiredService<ProfilePage>(),
                 _ => throw new ArgumentOutOfRangeException()
             };
+            _pages[index] = page;
+            _tabViews[index] = page.Content;
+            page.Content = null;
         }
 
-        var page = _pages[index]!;
-        var content = page.Content;
-
+        var content = _tabViews[index];
         if (content is null) return;
 
-        // Set AFTER reparenting: reparenting propagates null (inherited) to content;
-        // setting BC here is a real null→viewModel change so MAUI fires BindingContextChanged
-        // and re-applies all bindings in the subtree.
         TabContent.Content = content;
-        content.BindingContext = page.BindingContext;
+        content.BindingContext = _pages[index]!.BindingContext;
 
-        System.Diagnostics.Debug.WriteLine($"[MainPage] SelectTab({index}): content.BC={content.BindingContext?.GetType().Name ?? "null"}, page.BC={page.BindingContext?.GetType().Name ?? "null"}");
-
-        // Direct load trigger — bypasses SendAppearing's _hasAppeared one-shot guard
-        (page as ILoadable)?.OnTabSelected();
+        (_pages[index] as ILoadable)?.OnTabSelected();
 
         UpdateTabColors(index);
     }

@@ -29,6 +29,9 @@ public class PushNotificationService
     public void SetNotificationsEnabled(bool enabled, object context) =>
         PushNotifications.SetNotificationsEnabled(enabled, context);
 
+    public void SetNotificationsEnabled(bool enabled) =>
+        PushNotifications.SetNotificationsEnabled(enabled);
+
     public void RequestNotificationPermission(object context, Action<bool> callback) =>
         PushNotifications.RequestNotificationPermission(context, callback);
 
@@ -86,6 +89,22 @@ public class PushNotificationService
                 await Task.Delay(2000);
                 PushNotifications.SetNotificationsEnabled(true, context);
             }
+        }
+#elif IOS
+        if (PushNotifications.HasNotificationPermission())
+        {
+            await Task.Delay(2000);
+            PushNotifications.SetNotificationsEnabled(true);
+            return;
+        }
+
+        var tcsIos = new TaskCompletionSource<bool>();
+        PushNotifications.RequestNotificationPermission(callback: granted => tcsIos.TrySetResult(granted));
+        var grantedIos = await tcsIos.Task;
+        if (grantedIos)
+        {
+            await Task.Delay(2000);
+            PushNotifications.SetNotificationsEnabled(true);
         }
 #endif
     }

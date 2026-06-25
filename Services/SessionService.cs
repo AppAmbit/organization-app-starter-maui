@@ -59,9 +59,12 @@ public class SessionService
         var tokenHash = HashToken(token);
         var expiresAt = DateTime.UtcNow.AddDays(AuthConstants.SessionExpiryDays);
 
-        await AppAmbitDb.Execute(
+        var result = await AppAmbitDb.Execute(
             $"UPDATE {AuthConstants.UsersTable} SET token = ?, expires_at = ? WHERE id = ?",
             new object[] { tokenHash, expiresAt.ToString("o"), user.Id });
+
+        if (result.HasError)
+            throw new Exception($"Failed to create session: {result.Error}");
 
         return new LocalSession
         {
@@ -212,15 +215,11 @@ public class SessionService
 
         _ = RejuvenateSessionAsync(local);
 
-        var onInvalidated = ValidateSessionRemoteAsync(local.Token, local.UserId)
-            .ContinueWith(t =>
-            {
-                if (t.IsCompletedSuccessfully && !t.Result)
-                    ClearLocalSession();
-                return t.IsCompletedSuccessfully && t.Result;
-            });
-
-        return new RestoreResult { User = local.User, OnInvalidated = onInvalidated };
+        return new RestoreResult
+        {
+            User = local.User,
+            OnInvalidated = ValidateSessionRemoteAsync(local.Token, local.UserId),
+        };
     }
 
     public async Task<bool> ValidateCurrentSessionAsync()

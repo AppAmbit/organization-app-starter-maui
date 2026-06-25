@@ -101,6 +101,9 @@ public class AuthService
             $"(SELECT 1 FROM {Table} WHERE email = ?)",
             new object[] { trimmedName, normalizedEmail, hash, createdAt, normalizedEmail });
 
+        if (result.HasError)
+            throw new Exception($"Registration failed: {result.Error}");
+
         if (result.RowsWritten == 0)
             throw new EmailAlreadyExistsException();
 
@@ -108,7 +111,10 @@ public class AuthService
             .Where("email", normalizedEmail)
             .First();
 
-        return ToAuthUser(created!);
+        if (created is null)
+            throw new Exception("Registration failed: could not retrieve created user.");
+
+        return ToAuthUser(created);
     }
 
     public async Task DeleteUserAsync(int userId)
@@ -125,9 +131,17 @@ public class AuthService
 
         var normalizedEmail = email.Trim().ToLowerInvariant();
 
-        var user = await AppAmbitDb.From<UserRecord>(Table)
-            .Where("email", normalizedEmail)
-            .First();
+        UserRecord? user;
+        try
+        {
+            user = await AppAmbitDb.From<UserRecord>(Table)
+                .Where("email", normalizedEmail)
+                .First();
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Login failed: {ex.Message}");
+        }
 
         if (user is null || user.PasswordHash != HashPassword(password, normalizedEmail))
             throw new InvalidCredentialsException();

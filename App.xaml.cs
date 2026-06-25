@@ -96,14 +96,10 @@ public partial class App : Application
                 session.SetUser(result.User);
                 session.SetLoading(false);
 
-                await MainThread.InvokeOnMainThreadAsync(async () =>
-                {
-                    await Shell.Current.GoToAsync("//Main");
-                });
-
                 var valid = await result.OnInvalidated;
                 if (!valid)
                 {
+                    sessionService.ClearLocalSession();
                     session.EmitSessionEvent(AuthSessionEvent.RemotelyInvalidated);
                     session.SetUser(null);
                 }

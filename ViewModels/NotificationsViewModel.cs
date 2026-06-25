@@ -78,6 +78,8 @@ public partial class NotificationsViewModel : ObservableObject
     {
 #if ANDROID
         _push.SetNotificationsEnabled(value, Microsoft.Maui.ApplicationModel.Platform.CurrentActivity!);
+#elif IOS
+        _push.SetNotificationsEnabled(value);
 #endif
     }
 }
