@@ -20,4 +20,11 @@ public partial class AuthGatePage : ContentPage
         var available = Width - (HorizontalPadding * 2);
         CardWrapper.WidthRequest = Math.Min(available, MaxCardWidth);
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is ViewModels.Auth.AuthGateViewModel vm)
+            vm.IsLoginMode = true;
+    }
 }
