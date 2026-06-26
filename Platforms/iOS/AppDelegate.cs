@@ -1,4 +1,4 @@
-﻿using Foundation;
+using Foundation;
 using UIKit;
 using AppAmbit.PushNotifications;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,34 +13,21 @@ public class AppDelegate : MauiUIApplicationDelegate
 
 	public override bool FinishedLaunching(UIApplication app, NSDictionary? options)
 	{
+		MauiProgram.Services.GetRequiredService<PushNotificationService>().RegisterListeners();
+
 		var result = base.FinishedLaunching(app, options);
 
-		var capturedOptions = options;
-		_ = Task.Run(() =>
+		try
 		{
-			try
-			{
-				PushNotifications.Start();
-			}
-			catch (Exception ex)
-			{
-				System.Diagnostics.Debug.WriteLine($"[Push] iOS Start error: {ex.Message}");
-				return;
-			}
+			PushNotifications.Start();
+		}
+		catch (Exception ex)
+		{
+			System.Diagnostics.Debug.WriteLine($"[Push] iOS Start error: {ex.Message}");
+			return result;
+		}
 
-			MainThread.BeginInvokeOnMainThread(() =>
-			{
-				try
-				{
-					MauiProgram.Services.GetRequiredService<PushNotificationService>().RegisterListeners();
-					PushNotifications.HandleLaunchOptions(capturedOptions);
-				}
-				catch (Exception ex)
-				{
-					System.Diagnostics.Debug.WriteLine($"[Push] iOS listener error: {ex.Message}");
-				}
-			});
-		});
+		PushNotifications.HandleLaunchOptions(options);
 
 		return result;
 	}

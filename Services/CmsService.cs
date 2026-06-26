@@ -102,8 +102,7 @@ public class CmsService
 
     private static async Task<List<JObject>> FetchEntriesByIdsAsync(string contentType, List<string> ids, CancellationToken cancellationToken)
     {
-        var wantedIds = ids.Select(id => id).ToList();
-        var idSet = new HashSet<string>(wantedIds);
+        var idSet = new HashSet<string>(ids);
         var byId = new Dictionary<string, JObject>();
 
         var page = 1;
@@ -126,7 +125,7 @@ public class CmsService
                 break;
         }
 
-        return wantedIds.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
+        return ids.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
     }
 
     private static string ResolveCardType(JToken? rawType)

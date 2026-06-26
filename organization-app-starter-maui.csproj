@@ -79,6 +79,12 @@
 		<EmbeddedResource Include=".env" LogicalName=".env" Condition="Exists('.env')" />
 	</ItemGroup>
 
+	<!-- Exclude the test project directory from compilation -->
+	<ItemGroup>
+		<Compile Remove="Tests\**" />
+		<None Remove="Tests\**" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />

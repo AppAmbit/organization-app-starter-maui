@@ -8,9 +8,9 @@ public enum AuthSessionEvent { RemotelyInvalidated }
 /// ports the in-memory session state from `src/context/AuthContext.tsx`.</summary>
 public class AppSession
 {
-    private readonly SessionService _sessionService;
+    private readonly ISessionService _sessionService;
 
-    public AppSession(SessionService sessionService)
+    public AppSession(ISessionService sessionService)
     {
         _sessionService = sessionService;
     }
@@ -50,8 +50,13 @@ public class AppSession
         {
             return await _sessionService.ValidateCurrentSessionAsync();
         }
-        catch
+        catch (HttpRequestException)
         {
+            return true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Session] Resume check failed: {ex.Message}");
             return false;
         }
     }

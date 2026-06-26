@@ -29,36 +29,36 @@ public static class ContentBlockType
 public class ContentDetailItem
 {
     [JsonProperty("id")]
-    public string Id { get; set; } = string.Empty;
+    public string Id { get; init; } = string.Empty;
 
     [JsonProperty("lookup_key")]
-    public string? LookupKey { get; set; }
+    public string? LookupKey { get; init; }
 
     [JsonProperty("type")]
-    public string Type { get; set; } = ContentBlockType.Text;
+    public string Type { get; init; } = ContentBlockType.Text;
 
     [JsonProperty("text")]
-    public string? Text { get; set; }
+    public string? Text { get; init; }
 
     [JsonProperty("button_text")]
-    public string? ButtonText { get; set; }
+    public string? ButtonText { get; init; }
 
     [JsonProperty("button_color")]
-    public string? ButtonColor { get; set; }
+    public string? ButtonColor { get; init; }
 
     [JsonProperty("button_url")]
-    public string? ButtonUrl { get; set; }
+    public string? ButtonUrl { get; init; }
 
     [JsonProperty("banner_video")]
-    public string? BannerVideo { get; set; }
+    public string? BannerVideo { get; init; }
 
     /// <summary>Raw filename or object - prefer <see cref="BannerImageUrl"/> when available.</summary>
     [JsonProperty("banner_image")]
-    public JToken? BannerImage { get; set; }
+    public JToken? BannerImage { get; init; }
 
     /// <summary>Full URL resolved by the CMS.</summary>
     [JsonProperty("banner_image_url")]
-    public string? BannerImageUrl { get; set; }
+    public string? BannerImageUrl { get; init; }
 }
 
 /// <summary>
@@ -68,52 +68,50 @@ public class ContentDetailItem
 public class ContentDetailRef
 {
     [JsonProperty("id")]
-    public string Id { get; set; } = string.Empty;
+    public string Id { get; init; } = string.Empty;
 
     [JsonProperty("title")]
-    public string? Title { get; set; }
+    public string? Title { get; init; }
 
     [JsonProperty("content")]
-    public JToken? Content { get; set; }
+    public JToken? Content { get; init; }
 }
 
 /// <summary>An item coming from `carousel_items` (or from a section's `carousel` array).</summary>
 public class CollectionItemModel
 {
     [JsonProperty("id")]
-    public string Id { get; set; } = string.Empty;
+    public string Id { get; init; } = string.Empty;
 
     [JsonProperty("lookup_key")]
-    public string? LookupKey { get; set; }
+    public string? LookupKey { get; init; }
 
     [JsonProperty("title")]
-    public string? Title { get; set; }
+    public string? Title { get; init; }
 
     [JsonProperty("subtitle")]
-    public string? Subtitle { get; set; }
+    public string? Subtitle { get; init; }
 
     [JsonProperty("body")]
-    public string? Body { get; set; }
+    public string? Body { get; init; }
 
     [JsonProperty("image_url")]
-    public JToken? ImageUrl { get; set; }
+    public JToken? ImageUrl { get; init; }
 
     [JsonProperty("badge")]
-    public string? Badge { get; set; }
+    public string? Badge { get; init; }
 
     /// <summary>Id of the related `content_details` record.</summary>
     [JsonProperty("content_detail_id")]
-    public string? ContentDetailId { get; set; }
+    public string? ContentDetailId { get; init; }
 
     /// <summary>Inline `content_detail` object (may be partial / reference list).</summary>
     [JsonProperty("content_detail")]
-    public ContentDetailRef? ContentDetail { get; set; }
+    public ContentDetailRef? ContentDetail { get; init; }
 
     [JsonProperty("_raw")]
-    public JToken? Raw { get; set; }
+    public JToken? Raw { get; init; }
 
-    /// <summary>Title of the section this item belongs to (set by <c>CmsService</c>
-    /// when building sections) — used for "Category Selected" analytics.</summary>
     [JsonIgnore]
     public string? SectionTitle { get; set; }
 }
@@ -122,31 +120,31 @@ public class CollectionItemModel
 public class FeedModel
 {
     [JsonProperty("id")]
-    public string Id { get; set; } = string.Empty;
+    public string Id { get; init; } = string.Empty;
 
     [JsonProperty("title")]
-    public string? Title { get; set; }
+    public string? Title { get; init; }
 
     [JsonProperty("subtitle")]
-    public string? Subtitle { get; set; }
+    public string? Subtitle { get; init; }
 
     [JsonProperty("lookup_key")]
-    public string? LookupKey { get; set; }
+    public string? LookupKey { get; init; }
 
     [JsonProperty("is_collection")]
-    public bool? IsCollection { get; set; }
+    public bool? IsCollection { get; init; }
 
     [JsonProperty("image")]
-    public JToken? Image { get; set; }
+    public JToken? Image { get; init; }
 
     [JsonProperty("badge")]
-    public string? Badge { get; set; }
+    public string? Badge { get; init; }
 
     [JsonProperty("card_type")]
-    public string? CardType { get; set; }
+    public string? CardType { get; init; }
 
     [JsonProperty("collection")]
-    public List<CollectionItemModel>? Collection { get; set; }
+    public List<CollectionItemModel>? Collection { get; init; }
 
     [JsonIgnore]
     public CollectionItemModel? FirstItem => Collection is { Count: > 0 } ? Collection[0] : null;

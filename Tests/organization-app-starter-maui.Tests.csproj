@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>organization_app_starter_maui.Tests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <!-- Link shared source files that are testable without MAUI/platform dependencies -->
+  <ItemGroup>
+    <Compile Include="..\Services\ISessionService.cs" Link="Linked\ISessionService.cs" />
+    <Compile Include="..\Services\SessionTypes.cs" Link="Linked\SessionTypes.cs" />
+    <Compile Include="..\Services\AppSession.cs" Link="Linked\AppSession.cs" />
+    <Compile Include="..\Models\AuthUser.cs" Link="Linked\AuthUser.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

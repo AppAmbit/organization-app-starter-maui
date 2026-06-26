@@ -7,28 +7,32 @@ using organization_app_starter_maui.Services;
 namespace organization_app_starter_maui.ViewModels;
 
 /// <summary>Ports `src/screens/ProfileScreen.tsx`.</summary>
-public partial class ProfileViewModel : ObservableObject
+public partial class ProfileViewModel : ObservableObject, IDisposable
 {
     private readonly AppSession _session;
     private readonly AuthService _authService;
-    private readonly SessionService _sessionService;
+    private readonly ISessionService _sessionService;
     private readonly AnalyticsService _analytics;
     private readonly NotificationStore _notificationStore;
+    private readonly Action _onSessionChanged;
 
-    public ProfileViewModel(AppSession session, AuthService authService, SessionService sessionService, AnalyticsService analytics, NotificationStore notificationStore)
+    public ProfileViewModel(AppSession session, AuthService authService, ISessionService sessionService, AnalyticsService analytics, NotificationStore notificationStore)
     {
         _session = session;
         _authService = authService;
         _sessionService = sessionService;
         _analytics = analytics;
         _notificationStore = notificationStore;
-        _session.Changed += () =>
+        _onSessionChanged = () =>
         {
             User = _session.CurrentUser;
             OnPropertyChanged(nameof(Initials));
         };
+        _session.Changed += _onSessionChanged;
         User = _session.CurrentUser;
     }
+
+    public void Dispose() => _session.Changed -= _onSessionChanged;
 
     [ObservableProperty]
     private AuthUser? user;

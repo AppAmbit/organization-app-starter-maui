@@ -1,5 +1,6 @@
-using AppAmbit;
+using Microsoft.Extensions.DependencyInjection;
 using organization_app_starter_maui.Models;
+using organization_app_starter_maui.Services;
 using organization_app_starter_maui.Services.Helpers;
 using organization_app_starter_maui.Theme;
 
@@ -99,9 +100,14 @@ public partial class ContentBlockView : ContentView
         ButtonLabel.Text = string.IsNullOrWhiteSpace(block.ButtonText) ? "Tap" : block.ButtonText;
 
         var color = block.ButtonColor;
-        ButtonBorder.BackgroundColor = !string.IsNullOrEmpty(color) && color.StartsWith('#')
-            ? Color.FromArgb(color)
-            : (Color)(Application.Current!.Resources["Accent"]);
+        if (!string.IsNullOrEmpty(color) && color.StartsWith('#'))
+        {
+            ButtonBorder.BackgroundColor = Color.FromArgb(color);
+        }
+        else if (Application.Current?.Resources.TryGetValue("Accent", out var accentObj) == true && accentObj is Color accentColor)
+        {
+            ButtonBorder.BackgroundColor = accentColor;
+        }
 
         ButtonBorder.IsVisible = true;
     }
@@ -146,7 +152,7 @@ public partial class ContentBlockView : ContentView
             return;
 
         var label = string.IsNullOrWhiteSpace(block.ButtonText) ? "Tap" : block.ButtonText;
-        Analytics.TrackEvent("Resource Opened", new Dictionary<string, string> { ["url"] = url, ["label"] = label });
+        MauiProgram.Services.GetRequiredService<AnalyticsService>().ResourceOpened(url, label);
         await Launcher.OpenAsync(url);
     }
 
@@ -155,7 +161,7 @@ public partial class ContentBlockView : ContentView
         if (BindingContext is not ContentDetailItem block || string.IsNullOrWhiteSpace(block.BannerVideo))
             return;
 
-        Analytics.TrackEvent("Video Played", new Dictionary<string, string> { ["url"] = block.BannerVideo });
+        MauiProgram.Services.GetRequiredService<AnalyticsService>().VideoPlayed(block.BannerVideo);
         await Launcher.OpenAsync(block.BannerVideo);
     }
 }

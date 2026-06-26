@@ -10,11 +10,11 @@ namespace organization_app_starter_maui.ViewModels.Auth;
 public partial class RegisterViewModel : ObservableObject
 {
     private readonly AuthService _authService;
-    private readonly SessionService _sessionService;
+    private readonly ISessionService _sessionService;
     private readonly AnalyticsService _analytics;
     private readonly AppSession _session;
 
-    public RegisterViewModel(AuthService authService, SessionService sessionService, AnalyticsService analytics, AppSession session)
+    public RegisterViewModel(AuthService authService, ISessionService sessionService, AnalyticsService analytics, AppSession session)
     {
         _authService = authService;
         _sessionService = sessionService;
@@ -81,10 +81,9 @@ public partial class RegisterViewModel : ObservableObject
         {
             var user = await _authService.RegisterAsync(Name, Email, Password);
             var session = await _sessionService.CreateSessionAsync(user);
-            await Task.WhenAll(
-                _sessionService.SaveSessionLocallyAsync(session),
-                Task.Run(() => _analytics.UserRegistered(user.Email))
-            );
+            await _sessionService.SaveSessionLocallyAsync(session);
+            try { _analytics.UserRegistered(user.Email); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Analytics] {ex.Message}"); }
             _session.SetUser(user);
             await Shell.Current.GoToAsync("//Main");
         }

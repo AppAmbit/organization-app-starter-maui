@@ -82,19 +82,17 @@ public partial class MainPage : ContentPage
     {
         if (_icons is null || _labels is null) return;
 
-        Color accent, inactive;
-        try
-        {
-            accent   = (Color)Application.Current!.Resources["Accent"];
-            bool dark = Application.Current.RequestedTheme == AppTheme.Dark;
-            inactive = dark
-                ? (Color)Application.Current.Resources["TextTertiaryDark"]
-                : (Color)Application.Current.Resources["TextTertiaryLight"];
-        }
-        catch
-        {
+        var app = Application.Current;
+        if (app is null) return;
+
+        var resources = app.Resources;
+        if (!resources.TryGetValue("Accent", out var accentObj) || accentObj is not Color accent)
             return;
-        }
+
+        bool dark = app.RequestedTheme == AppTheme.Dark;
+        var inactiveKey = dark ? "TextTertiaryDark" : "TextTertiaryLight";
+        if (!resources.TryGetValue(inactiveKey, out var inactiveObj) || inactiveObj is not Color inactive)
+            return;
 
         for (int i = 0; i < 6; i++)
         {

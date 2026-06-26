@@ -6,30 +6,9 @@ using organization_app_starter_maui.Models;
 
 namespace organization_app_starter_maui.Services;
 
-public static class AuthConstants
-{
-    public const string UsersTable = "users";
-    public const int SessionExpiryDays = 30;
-    public const string SessionInstalledKey = "session_installed";
-}
-
-public class LocalSession
-{
-    public string Token { get; set; } = string.Empty;
-    public int UserId { get; set; }
-    public long ExpiresAt { get; set; }
-    public AuthUser User { get; set; } = new();
-}
-
-public class RestoreResult
-{
-    public required AuthUser User { get; init; }
-    public required Task<bool> OnInvalidated { get; init; }
-}
-
 /// <summary>Ports `session_service.dart` — manages session tokens with
 /// local secure storage + remote AppAmbit DB (token hash on users table).</summary>
-public class SessionService
+public class SessionService : ISessionService
 {
     private const string SecureStorageKey = "session";
     private const string InstalledKey = AuthConstants.SessionInstalledKey;
@@ -91,7 +70,10 @@ public class SessionService
             if (user.ExpiresAt is null)
                 return false;
 
-            if (DateTime.Parse(user.ExpiresAt).ToUniversalTime() < DateTime.UtcNow)
+            if (!DateTime.TryParse(user.ExpiresAt, out var expiresAt))
+                return false;
+
+            if (expiresAt.ToUniversalTime() < DateTime.UtcNow)
             {
                 await ClearTokenInDbAsync(userId);
                 return false;
@@ -99,9 +81,14 @@ public class SessionService
 
             return true;
         }
-        catch
+        catch (HttpRequestException)
         {
             return true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Session] Unexpected validation error: {ex.Message}");
+            return false;
         }
     }
 

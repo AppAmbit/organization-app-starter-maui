@@ -7,17 +7,21 @@ using organization_app_starter_maui.Services;
 namespace organization_app_starter_maui.ViewModels;
 
 /// <summary>Ports `src/screens/NotificationsScreen.tsx` + `NotificationsContext.tsx`.</summary>
-public partial class NotificationsViewModel : ObservableObject
+public partial class NotificationsViewModel : ObservableObject, IDisposable
 {
     private readonly NotificationStore _store;
     private readonly PushNotificationService _push;
+    private readonly Action _onNotificationsChanged;
 
     public NotificationsViewModel(NotificationStore store, PushNotificationService push)
     {
         _store = store;
         _push = push;
-        _push.NotificationsChanged += () => _ = RefreshAsync();
+        _onNotificationsChanged = () => _ = RefreshAsync();
+        _push.NotificationsChanged += _onNotificationsChanged;
     }
+
+    public void Dispose() => _push.NotificationsChanged -= _onNotificationsChanged;
 
     public ObservableCollection<StoredNotification> Notifications { get; } = new();
 
@@ -76,10 +80,6 @@ public partial class NotificationsViewModel : ObservableObject
 
     partial void OnNotificationsEnabledChanged(bool value)
     {
-#if ANDROID
-        _push.SetNotificationsEnabled(value, Microsoft.Maui.ApplicationModel.Platform.CurrentActivity!);
-#elif IOS
-        _push.SetNotificationsEnabled(value);
-#endif
+        _push.ApplyEnabledState(value);
     }
 }

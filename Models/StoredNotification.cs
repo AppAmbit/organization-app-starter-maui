@@ -9,13 +9,13 @@ public static class NotificationSource
 
 public class StoredNotification
 {
-    public string Id { get; set; } = string.Empty;
-    public string? Title { get; set; }
-    public string? Body { get; set; }
-    public string? ImageUrl { get; set; }
-    public Dictionary<string, string> Data { get; set; } = new();
-    public long ReceivedAt { get; set; }
+    public string Id { get; init; } = string.Empty;
+    public string? Title { get; init; }
+    public string? Body { get; init; }
+    public string? ImageUrl { get; init; }
+    public Dictionary<string, string> Data { get; init; } = new();
+    public long ReceivedAt { get; init; }
     public bool IsRead { get; set; }
     public string Source { get; set; } = NotificationSource.Foreground;
-    public string Signature { get; set; } = string.Empty;
+    public string Signature { get; init; } = string.Empty;
 }

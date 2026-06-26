@@ -1,8 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using organization_app_starter_maui.Services;
-#if ANDROID
-using AppAmbit.PushNotifications;
-#endif
 
 namespace organization_app_starter_maui;
 
@@ -14,6 +11,22 @@ public partial class App : Application
     {
         InitializeComponent();
         _services = services;
+        services.GetRequiredService<AppSession>().SessionEvent += OnSessionEvent;
+    }
+
+    private void OnSessionEvent(AuthSessionEvent evt)
+    {
+        if (evt == AuthSessionEvent.RemotelyInvalidated)
+        {
+            _ = MainThread.InvokeOnMainThreadAsync(async () =>
+            {
+                await Shell.Current.GoToAsync($"//{nameof(Views.Auth.AuthGatePage)}");
+                await Shell.Current.DisplayAlertAsync(
+                    "Session Expired",
+                    "Your session was closed. You signed in on another device.",
+                    "OK");
+            });
+        }
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
@@ -24,21 +37,6 @@ public partial class App : Application
         _ = RestoreSessionAsync();
         ProcessLaunchNotification();
 
-        appSession.SessionEvent += evt =>
-        {
-            if (evt == AuthSessionEvent.RemotelyInvalidated)
-            {
-                _ = MainThread.InvokeOnMainThreadAsync(async () =>
-                {
-                    await Shell.Current.GoToAsync($"//{nameof(Views.Auth.AuthGatePage)}");
-                    await Shell.Current.DisplayAlertAsync(
-                        "Session Expired",
-                        "Your session was closed. You signed in on another device.",
-                        "OK");
-                });
-            }
-        };
-
         window.Resumed += (_, _) =>
         {
             _services.GetRequiredService<PushNotificationService>().NotifyRefresh();
@@ -48,21 +46,14 @@ public partial class App : Application
         return window;
     }
 
-    private void ProcessLaunchNotification()
-    {
-#if ANDROID
-        var activity = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity;
-        if (activity?.Intent != null)
-            PushNotifications.Android.HandleNotificationOpened(activity.Intent);
-#endif
-    }
+    partial void ProcessLaunchNotification();
 
     private async Task CheckSessionOnResumeAsync(AppSession session)
     {
         var isValid = await session.CheckSessionOnResumeAsync();
         if (isValid) return;
 
-        var sessionService = _services.GetRequiredService<SessionService>();
+        var sessionService = _services.GetRequiredService<ISessionService>();
         var local = await sessionService.GetLocalSessionAsync();
 
         await Task.WhenAll(
@@ -86,7 +77,7 @@ public partial class App : Application
     private async Task RestoreSessionAsync()
     {
         var session = _services.GetRequiredService<AppSession>();
-        var sessionService = _services.GetRequiredService<SessionService>();
+        var sessionService = _services.GetRequiredService<ISessionService>();
 
         try
         {

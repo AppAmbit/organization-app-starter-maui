@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="organization-app-starter-maui.csproj" />
+  <Project Path="Tests/organization-app-starter-maui.Tests.csproj" />
 </Solution>

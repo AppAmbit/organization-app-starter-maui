@@ -16,11 +16,13 @@ public class HomeSectionTemplateSelector : DataTemplateSelector
         var section = (FeedModel)item;
 
         if (section.CardType == CardType.Featured)
-            return FeaturedTemplate!;
+            return FeaturedTemplate ?? throw new InvalidOperationException($"{nameof(FeaturedTemplate)} not set");
 
         if (section.CardType == CardType.Large)
-            return section.IsCollection == true ? LargeCarouselTemplate! : SingleLargeTemplate!;
+            return section.IsCollection == true
+                ? LargeCarouselTemplate ?? throw new InvalidOperationException($"{nameof(LargeCarouselTemplate)} not set")
+                : SingleLargeTemplate ?? throw new InvalidOperationException($"{nameof(SingleLargeTemplate)} not set");
 
-        return SmallCarouselTemplate!;
+        return SmallCarouselTemplate ?? throw new InvalidOperationException($"{nameof(SmallCarouselTemplate)} not set");
     }
 }

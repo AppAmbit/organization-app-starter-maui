@@ -11,6 +11,7 @@ public partial class NotificationsPage : ContentPage, ILoadable
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+        Unloaded += (_, _) => _viewModel.Dispose();
     }
 
     public void OnTabSelected() => _viewModel.RefreshCommand.Execute(null);

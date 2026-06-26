@@ -36,7 +36,7 @@ public static class MauiProgram
         services.AddSingleton<AuthService>();
         services.AddSingleton<NotificationStore>();
         services.AddSingleton<AnalyticsService>();
-        services.AddSingleton<SessionService>();
+        services.AddSingleton<ISessionService, SessionService>();
         services.AddSingleton<PushNotificationService>();
         services.AddSingleton<CmsService>();
 
