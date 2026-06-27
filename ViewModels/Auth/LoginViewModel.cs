@@ -37,6 +37,15 @@ public partial class LoginViewModel : ObservableObject
     [ObservableProperty]
     private bool isLoading;
 
+    public void Reset()
+    {
+        Email = string.Empty;
+        Password = string.Empty;
+        EmailError = null;
+        PasswordError = null;
+        IsLoading = false;
+    }
+
     partial void OnEmailChanged(string value) => EmailError = null;
 
     partial void OnPasswordChanged(string value) => PasswordError = null;
@@ -60,6 +69,7 @@ public partial class LoginViewModel : ObservableObject
             try { _analytics.UserLoggedIn(user.Email); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Analytics] {ex.Message}"); }
             _session.SetUser(user);
+            Reset();
             await Shell.Current.GoToAsync("//Main");
         }
         catch (InvalidCredentialsException ex)

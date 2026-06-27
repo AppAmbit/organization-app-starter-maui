@@ -25,6 +25,10 @@ public partial class AuthGatePage : ContentPage
     {
         base.OnAppearing();
         if (BindingContext is ViewModels.Auth.AuthGateViewModel vm)
+        {
             vm.IsLoginMode = true;
+            vm.Login.Reset();
+            vm.Register.Reset();
+        }
     }
 }

@@ -49,6 +49,19 @@ public partial class RegisterViewModel : ObservableObject
     [ObservableProperty]
     private bool isLoading;
 
+    public void Reset()
+    {
+        Name = string.Empty;
+        Email = string.Empty;
+        Password = string.Empty;
+        ConfirmPassword = string.Empty;
+        NameError = null;
+        EmailError = null;
+        PasswordError = null;
+        ConfirmPasswordError = null;
+        IsLoading = false;
+    }
+
     partial void OnNameChanged(string value) => NameError = null;
 
     partial void OnEmailChanged(string value) => EmailError = null;
@@ -85,6 +98,7 @@ public partial class RegisterViewModel : ObservableObject
             try { _analytics.UserRegistered(user.Email); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Analytics] {ex.Message}"); }
             _session.SetUser(user);
+            Reset();
             await Shell.Current.GoToAsync("//Main");
         }
         catch (EmailAlreadyExistsException ex)
