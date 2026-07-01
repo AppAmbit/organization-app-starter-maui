@@ -11,15 +11,18 @@ namespace organization_app_starter_maui.Services;
 public class CmsService
 {
     private const int MaxPerPage = 100;
+    private static readonly TimeSpan SdkReadyTimeout = TimeSpan.FromSeconds(5);
 
     public async Task<List<FeedModel>> GetFeedSectionsAsync(CancellationToken cancellationToken = default)
     {
+        await WaitForSdkReadyAsync(cancellationToken);
         var raw = await Cms.Content<JObject>("feed_carousel").GetListAsync(cancellationToken);
         return BuildSections(raw);
     }
 
     public async Task<List<ContentDetailItem>> GetContentBlocksAsync(CollectionItemModel item, CancellationToken cancellationToken = default)
     {
+        await WaitForSdkReadyAsync(cancellationToken);
         var inlineDetail = item.ContentDetail;
         var inlineContent = ContentBlockParser.ToList(inlineDetail?.Content);
 
@@ -220,4 +223,11 @@ public class CmsService
     }
 
     private static string? NullIfEmpty(string value) => string.IsNullOrEmpty(value) ? null : value;
+
+    private static async Task WaitForSdkReadyAsync(CancellationToken cancellationToken)
+    {
+        var deadline = DateTime.UtcNow.Add(SdkReadyTimeout);
+        while (!AppAmbitSdk.IsInitialized && DateTime.UtcNow < deadline)
+            await Task.Delay(50, cancellationToken);
+    }
 }

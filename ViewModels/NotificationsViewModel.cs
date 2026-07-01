@@ -74,6 +74,7 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
     {
         await _store.MarkAllReadAsync();
         await RefreshAsync();
+        _push.NotifyRefresh();
     }
 
     [RelayCommand]
@@ -81,6 +82,7 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
     {
         await _store.ClearAsync();
         await RefreshAsync();
+        _push.NotifyRefresh();
     }
 
     [RelayCommand]

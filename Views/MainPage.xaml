@@ -68,9 +68,18 @@
                 <!-- Notifications -->
                 <VerticalStackLayout Grid.Column="3" x:Name="Tab3" Spacing="2"
                                      HorizontalOptions="Center" Padding="0,0,0,16">
-                    <Label x:Name="Icon3" Text="&#xE7F4;" FontFamily="MaterialIcons" FontSize="22"
-                           HorizontalOptions="Center"
-                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Grid WidthRequest="32" HeightRequest="28">
+                        <Label x:Name="Icon3" Text="&#xE7F4;" FontFamily="MaterialIcons" FontSize="22"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                        <Border x:Name="NotificationBadge" IsVisible="False"
+                                StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="#FF3B30"
+                                HeightRequest="16" MinimumWidthRequest="16" Padding="3,0"
+                                HorizontalOptions="End" VerticalOptions="Start">
+                            <Label x:Name="NotificationBadgeLabel" Text="0" FontSize="9" FontAttributes="Bold"
+                                   TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
                     <Label x:Name="Label3" Text="Notifications" FontSize="9" MaxLines="1" LineBreakMode="TailTruncation"
                            HorizontalOptions="Center"
                            TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />

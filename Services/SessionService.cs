@@ -59,18 +59,21 @@ public class SessionService : ISessionService
         try
         {
             var tokenHash = HashToken(token);
-            var user = await AppAmbitDb.From<UserRecord>(AuthConstants.UsersTable)
-                .Where("id", userId)
-                .Where("token", tokenHash)
-                .First();
 
-            if (user is null)
+            var result = await AppAmbitDb.Execute(
+                $"SELECT expires_at FROM {AuthConstants.UsersTable} WHERE id = ? AND token = ?",
+                new object[] { userId, tokenHash });
+
+            if (result.HasError)
+                return true;
+
+            if (result.Rows.Count == 0)
                 return false;
 
-            if (user.ExpiresAt is null)
+            if (result.Rows[0].FirstOrDefault() is not string expiresAtRaw)
                 return false;
 
-            if (!DateTime.TryParse(user.ExpiresAt, out var expiresAt))
+            if (!DateTime.TryParse(expiresAtRaw, out var expiresAt))
                 return false;
 
             if (expiresAt.ToUniversalTime() < DateTime.UtcNow)
@@ -81,14 +84,10 @@ public class SessionService : ISessionService
 
             return true;
         }
-        catch (HttpRequestException)
-        {
-            return true;
-        }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[Session] Unexpected validation error: {ex.Message}");
-            return false;
+            System.Diagnostics.Debug.WriteLine($"[Session] Unexpected validation error (optimistic): {ex.Message}");
+            return true;
         }
     }
 

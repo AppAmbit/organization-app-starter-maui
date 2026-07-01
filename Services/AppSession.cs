@@ -50,14 +50,10 @@ public class AppSession
         {
             return await _sessionService.ValidateCurrentSessionAsync();
         }
-        catch (HttpRequestException)
-        {
-            return true;
-        }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[Session] Resume check failed: {ex.Message}");
-            return false;
+            System.Diagnostics.Debug.WriteLine($"[Session] Resume check failed (optimistic): {ex.Message}");
+            return true;
         }
     }
 }

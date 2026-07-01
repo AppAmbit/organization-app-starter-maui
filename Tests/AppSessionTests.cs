@@ -116,7 +116,7 @@ public class AppSessionTests
     }
 
     [Fact]
-    public async Task CheckSessionOnResume_WhenUnexpectedError_ReturnsFalse()
+    public async Task CheckSessionOnResume_WhenUnexpectedError_FailsOpen_ReturnsTrue()
     {
         _session.SetUser(new AuthUser { Id = 1, Name = "Test", Email = "test@test.com" });
         _sessionService.ValidateCurrentSessionAsync()
@@ -124,6 +124,6 @@ public class AppSessionTests
 
         var result = await _session.CheckSessionOnResumeAsync();
 
-        Assert.False(result);
+        Assert.True(result);
     }
 }
