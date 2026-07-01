@@ -34,8 +34,17 @@
                         </Label>
                     </HorizontalStackLayout>
                 </Grid>
-                <Label Text="Stay updated with the latest activity" FontSize="13"
-                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="Stay updated with the latest activity" FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                    <Label Grid.Column="1" Text="Clear All" FontSize="13" FontAttributes="Bold"
+                           TextColor="{StaticResource Accent}"
+                           IsVisible="{Binding HasNotifications}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ClearAllCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
             </VerticalStackLayout>
 
             <!-- List -->

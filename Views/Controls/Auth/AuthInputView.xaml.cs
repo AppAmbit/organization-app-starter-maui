@@ -22,7 +22,10 @@ public partial class AuthInputView : ContentView
         BindableProperty.Create(nameof(IsSecure), typeof(bool), typeof(AuthInputView), false, propertyChanged: OnIsSecureChanged);
 
     public static readonly BindableProperty IsHiddenProperty =
-        BindableProperty.Create(nameof(IsHidden), typeof(bool), typeof(AuthInputView), false);
+        BindableProperty.Create(nameof(IsHidden), typeof(bool), typeof(AuthInputView), false, propertyChanged: OnIsHiddenChanged);
+
+    private const string EyeGlyph = "";
+    private const string EyeOffGlyph = "";
 
     public static readonly BindableProperty EntryKeyboardProperty =
         BindableProperty.Create(nameof(EntryKeyboard), typeof(Keyboard), typeof(AuthInputView), Keyboard.Default);
@@ -86,5 +89,11 @@ public partial class AuthInputView : ContentView
     {
         if (bindable is AuthInputView view && (bool)newValue)
             view.IsHidden = true;
+    }
+
+    private static void OnIsHiddenChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is AuthInputView view)
+            view.ToggleIcon.Text = (bool)newValue ? EyeOffGlyph : EyeGlyph;
     }
 }

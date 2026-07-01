@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-ios</TargetFramework>
+		<OutputType>Library</OutputType>
+		<RootNamespace>organization_app_starter_maui.NotificationServiceExtension</RootNamespace>
+		<AssemblyName>NotificationServiceExtension</AssemblyName>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Marks this project as an iOS App Extension: it gets embedded into the
+		     container app's PlugIns/ folder (as a .appex bundle) instead of producing
+		     a standalone .app. -->
+		<IsAppExtension>true</IsAppExtension>
+
+		<!-- Must be prefixed by the container app's bundle ID (com.AppAmbit.TestAppSwift). -->
+		<ApplicationId>com.AppAmbit.TestAppSwift.NotificationServiceExtension</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<CodesignEntitlements>Entitlements.plist</CodesignEntitlements>
+		<SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="Info.plist" LogicalName="Info.plist" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="com.AppAmbit.PushNotifications" Version="4.1.1" />
+	</ItemGroup>
+
+</Project>

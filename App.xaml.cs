@@ -39,7 +39,9 @@ public partial class App : Application
 
         window.Resumed += (_, _) =>
         {
-            _services.GetRequiredService<PushNotificationService>().NotifyRefresh();
+            var push = _services.GetRequiredService<PushNotificationService>();
+            _ = push.DrainPendingNotificationsAsync();
+            push.NotifyRefresh();
             _ = CheckSessionOnResumeAsync(appSession);
         };
 

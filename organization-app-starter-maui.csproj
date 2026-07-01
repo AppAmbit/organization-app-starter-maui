@@ -57,6 +57,15 @@
 		<GoogleServicesJson Include="Platforms\Android\google-services.json" />
 	</ItemGroup>
 
+	<!-- Notification Service Extension: intercepts pushes when the app is killed/backgrounded
+	     and stashes them in shared App Group storage (see NotificationServiceExtension/NotificationService.cs).
+	     Gets embedded into the .app's PlugIns/ folder at build time via IsAppExtension. -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<ProjectReference Include="NotificationServiceExtension\NotificationServiceExtension.csproj">
+			<IsAppExtension>true</IsAppExtension>
+		</ProjectReference>
+	</ItemGroup>
+
 	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
@@ -79,10 +88,12 @@
 		<EmbeddedResource Include=".env" LogicalName=".env" Condition="Exists('.env')" />
 	</ItemGroup>
 
-	<!-- Exclude the test project directory from compilation -->
+	<!-- Exclude the test project and the notification extension project directories from compilation -->
 	<ItemGroup>
 		<Compile Remove="Tests\**" />
 		<None Remove="Tests\**" />
+		<Compile Remove="NotificationServiceExtension\**" />
+		<None Remove="NotificationServiceExtension\**" />
 	</ItemGroup>
 
 	<ItemGroup>

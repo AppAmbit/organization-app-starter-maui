@@ -45,6 +45,12 @@ public partial class PushNotificationService
 
     public partial void ApplyEnabledState(bool enabled);
 
+    /// <summary>Drains notifications the platform stashed outside the normal listener
+    /// flow (iOS: pushes captured by the Notification Service Extension while the app
+    /// was killed/backgrounded) into <see cref="NotificationStore"/>. No-op on platforms
+    /// where the background/opened listeners already persist everything directly.</summary>
+    public partial Task DrainPendingNotificationsAsync();
+
     private void OnPayloadReceived(PushNotificationData payload, string source)
     {
         _ = HandlePayloadAsync(payload, source);

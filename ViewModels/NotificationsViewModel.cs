@@ -32,6 +32,9 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
     private int unreadCount;
 
     [ObservableProperty]
+    private bool hasNotifications;
+
+    [ObservableProperty]
     private bool settingsVisible;
 
     [ObservableProperty]
@@ -48,6 +51,7 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
             foreach (var notification in all)
                 Notifications.Add(notification);
             UnreadCount = all.Count(n => !n.IsRead);
+            HasNotifications = all.Count > 0;
         }
         finally
         {
@@ -69,6 +73,13 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
     private async Task MarkAllReadAsync()
     {
         await _store.MarkAllReadAsync();
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
+    private async Task ClearAllAsync()
+    {
+        await _store.ClearAsync();
         await RefreshAsync();
     }
 

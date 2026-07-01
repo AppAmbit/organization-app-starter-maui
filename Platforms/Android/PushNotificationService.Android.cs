@@ -41,4 +41,6 @@ public partial class PushNotificationService
         var context = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity!;
         PushNotifications.SetNotificationsEnabled(enabled, context);
     }
+
+    public partial Task DrainPendingNotificationsAsync() => Task.CompletedTask;
 }

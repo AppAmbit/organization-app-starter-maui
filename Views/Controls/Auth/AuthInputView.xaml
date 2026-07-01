@@ -25,7 +25,7 @@
                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
                        PlaceholderColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
 
-                <Label Grid.Column="2" Text="&#xE8F4;" FontSize="20" FontFamily="MaterialIcons" VerticalOptions="Center"
+                <Label x:Name="ToggleIcon" Grid.Column="2" Text="&#xE8F4;" FontSize="20" FontFamily="MaterialIcons" VerticalOptions="Center"
                        IsVisible="{Binding Source={x:Reference Root}, Path=IsSecure}"
                        TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}">
                     <Label.GestureRecognizers>
