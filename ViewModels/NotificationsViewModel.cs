@@ -67,6 +67,7 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
 
         await _store.MarkReadAsync(notification.Id);
         await RefreshAsync();
+        _push.NotifyRefresh();
     }
 
     [RelayCommand]
