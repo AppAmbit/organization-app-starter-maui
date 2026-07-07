@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="organization_app_starter_maui.Views.MainPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- Content area — filled by active tab's page content -->
+        <ContentView x:Name="TabContent" Grid.Row="0" />
+
+        <!-- Custom bottom tab bar -->
+        <Grid Grid.Row="1"
+              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+
+            <!-- Top separator -->
+            <BoxView VerticalOptions="Start" HeightRequest="1"
+                     BackgroundColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
+
+            <!-- Tab items -->
+            <Grid x:Name="TabItemsGrid"
+                  ColumnDefinitions="*,*,*,*,*,*"
+                  Padding="0,10,0,0">
+
+                <!-- Home -->
+                <VerticalStackLayout Grid.Column="0" x:Name="Tab0" Spacing="2"
+                                     HorizontalOptions="Center" Padding="0,0,0,16">
+                    <Label x:Name="Icon0" Text="&#xE88A;" FontFamily="MaterialIcons" FontSize="22"
+                           HorizontalOptions="Center"
+                           TextColor="{StaticResource Accent}" />
+                    <Label x:Name="Label0" Text="Home" FontSize="9" MaxLines="1" LineBreakMode="TailTruncation" FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{StaticResource Accent}" />
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTab0Tapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                </VerticalStackLayout>
+
+                <!-- Categories -->
+                <VerticalStackLayout Grid.Column="1" x:Name="Tab1" Spacing="2"
+                                     HorizontalOptions="Center" Padding="0,0,0,16">
+                    <Label x:Name="Icon1" Text="&#xE9B0;" FontFamily="MaterialIcons" FontSize="22"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Label x:Name="Label1" Text="Categories" FontSize="9" MaxLines="1" LineBreakMode="TailTruncation"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTab1Tapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                </VerticalStackLayout>
+
+                <!-- Resources -->
+                <VerticalStackLayout Grid.Column="2" x:Name="Tab2" Spacing="2"
+                                     HorizontalOptions="Center" Padding="0,0,0,16">
+                    <Label x:Name="Icon2" Text="&#xE2C7;" FontFamily="MaterialIcons" FontSize="22"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Label x:Name="Label2" Text="Resources" FontSize="9" MaxLines="1" LineBreakMode="TailTruncation"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTab2Tapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                </VerticalStackLayout>
+
+                <!-- Notifications -->
+                <VerticalStackLayout Grid.Column="3" x:Name="Tab3" Spacing="2"
+                                     HorizontalOptions="Center" Padding="0,0,0,16">
+                    <Grid WidthRequest="32" HeightRequest="28">
+                        <Label x:Name="Icon3" Text="&#xE7F4;" FontFamily="MaterialIcons" FontSize="22"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                        <Border x:Name="NotificationBadge" IsVisible="False"
+                                StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="#FF3B30"
+                                HeightRequest="16" MinimumWidthRequest="16" Padding="3,0"
+                                HorizontalOptions="End" VerticalOptions="Start">
+                            <Label x:Name="NotificationBadgeLabel" Text="0" FontSize="9" FontAttributes="Bold"
+                                   TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                    <Label x:Name="Label3" Text="Notifications" FontSize="9" MaxLines="1" LineBreakMode="TailTruncation"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTab3Tapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                </VerticalStackLayout>
+
+                <!-- About -->
+                <VerticalStackLayout Grid.Column="4" x:Name="Tab4" Spacing="2"
+                                     HorizontalOptions="Center" Padding="0,0,0,16">
+                    <Label x:Name="Icon4" Text="&#xE88E;" FontFamily="MaterialIcons" FontSize="22"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Label x:Name="Label4" Text="About" FontSize="9" MaxLines="1" LineBreakMode="TailTruncation"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTab4Tapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                </VerticalStackLayout>
+
+                <!-- Profile -->
+                <VerticalStackLayout Grid.Column="5" x:Name="Tab5" Spacing="2"
+                                     HorizontalOptions="Center" Padding="0,0,0,16">
+                    <Label x:Name="Icon5" Text="&#xE7FD;" FontFamily="MaterialIcons" FontSize="22"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <Label x:Name="Label5" Text="Profile" FontSize="9" MaxLines="1" LineBreakMode="TailTruncation"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTab5Tapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                </VerticalStackLayout>
+
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>

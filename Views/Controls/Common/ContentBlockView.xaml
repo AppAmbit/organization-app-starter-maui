@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:organization_app_starter_maui.Models"
+             x:Class="organization_app_starter_maui.Views.Controls.Common.ContentBlockView"
+             x:Name="Root"
+             x:DataType="models:ContentDetailItem">
+
+    <Grid>
+        <!-- Text block — WebView renders HTML from CMS -->
+        <WebView x:Name="TextWebView" IsVisible="False" BackgroundColor="Transparent"
+                 HeightRequest="100" Navigated="OnTextWebViewNavigated" />
+
+        <!-- Button block -->
+        <Border x:Name="ButtonBorder" IsVisible="False"
+                StrokeShape="Rectangle" StrokeThickness="0"
+                Padding="48,16" HorizontalOptions="Fill" Margin="0,16">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnButtonTapped" />
+            </Border.GestureRecognizers>
+            <Label x:Name="ButtonLabel"
+                   TextColor="White"
+                   FontAttributes="Bold"
+                   FontSize="16"
+                   HorizontalOptions="Center" />
+        </Border>
+
+        <!-- Image block -->
+        <Image x:Name="BlockImage"
+               IsVisible="False"
+               Aspect="AspectFill" />
+
+        <!-- Video block (tap-to-open placeholder) -->
+        <Grid x:Name="VideoPlaceholder" IsVisible="False" BackgroundColor="Black">
+            <Border WidthRequest="64" HeightRequest="64" StrokeShape="RoundRectangle 32"
+                    BackgroundColor="#D9FFFFFF" HorizontalOptions="Center" VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnVideoTapped" />
+                </Border.GestureRecognizers>
+                <Label Text="▶" TextColor="Black" FontSize="32" Margin="4,0,0,0"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+    </Grid>
+</ContentView>
