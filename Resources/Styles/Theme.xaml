@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Brand -->
+    <Color x:Key="Accent">#6C63FF</Color>
+    <Color x:Key="AccentLight">#8B84FF</Color>
+    <Color x:Key="AccentDark">#4D45CC</Color>
+
+    <!-- Status -->
+    <Color x:Key="Success">#30D158</Color>
+    <Color x:Key="Warning">#FF9F0A</Color>
+    <Color x:Key="Error">#FF453A</Color>
+    <Color x:Key="Info">#0A84FF</Color>
+
+    <!-- Dark palette -->
+    <Color x:Key="BackgroundDark">#0D0D0F</Color>
+    <Color x:Key="SurfaceDark">#18181C</Color>
+    <Color x:Key="SurfaceElevatedDark">#222228</Color>
+    <Color x:Key="BorderDark">#2A2A32</Color>
+    <Color x:Key="TextPrimaryDark">#F0F0F5</Color>
+    <Color x:Key="TextSecondaryDark">#9090A0</Color>
+    <Color x:Key="TextTertiaryDark">#606070</Color>
+
+    <!-- Light palette -->
+    <Color x:Key="BackgroundLight">#FAFAFA</Color>
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceElevatedLight">#F2F2F7</Color>
+    <Color x:Key="BorderLight">#E5E5EA</Color>
+    <Color x:Key="TextPrimaryLight">#0D0D0F</Color>
+    <Color x:Key="TextSecondaryLight">#6B6B80</Color>
+    <Color x:Key="TextTertiaryLight">#AEAEBE</Color>
+
+    <!-- Brushes -->
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource Accent}"/>
+    <SolidColorBrush x:Key="AccentLightBrush" Color="{StaticResource AccentLight}"/>
+    <SolidColorBrush x:Key="AccentDarkBrush" Color="{StaticResource AccentDark}"/>
+
+</ResourceDictionary>

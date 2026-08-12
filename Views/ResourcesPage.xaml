@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:organization_app_starter_maui.ViewModels"
+             x:Class="organization_app_starter_maui.Views.ResourcesPage"
+             x:DataType="vm:ResourcesViewModel"
+             Title="Resources"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <Grid>
+        <Label Text="Resources" FontSize="20" FontAttributes="Bold"
+               HorizontalOptions="Center" VerticalOptions="Center"
+               TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="organization_app_starter_maui.Views.Controls.Auth.ProfileHeaderView"
+             x:Name="Root">
+
+    <Border StrokeShape="RoundRectangle 16" Padding="24"
+            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+        <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+            <Border StrokeShape="RoundRectangle 36" WidthRequest="72" HeightRequest="72"
+                    BackgroundColor="{StaticResource Accent}" Margin="0,0,0,8">
+                <Label Text="{Binding Source={x:Reference Root}, Path=Initials}" FontSize="20" FontAttributes="Bold"
+                       TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Label Text="{Binding Source={x:Reference Root}, Path=NameText}" FontSize="20" FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+            <Label Text="{Binding Source={x:Reference Root}, Path=EmailText}" FontSize="13"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="organization_app_starter_maui.Views.Controls.Common.EmptyStateView"
+             x:Name="Root">
+
+    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="32" Spacing="8">
+        <Grid WidthRequest="100" HeightRequest="100" Margin="0,0,0,16" HorizontalOptions="Center">
+            <Ellipse WidthRequest="96" HeightRequest="96" HorizontalOptions="Center" VerticalOptions="Center"
+                     Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                     StrokeThickness="1.5" Fill="Transparent" />
+            <Ellipse WidthRequest="68" HeightRequest="68" HorizontalOptions="Center" VerticalOptions="Center"
+                     Stroke="{StaticResource AccentLight}" StrokeThickness="1.5" Fill="Transparent" Opacity="0.4" />
+            <Ellipse WidthRequest="44" HeightRequest="44" HorizontalOptions="Center" VerticalOptions="Center"
+                     Fill="{StaticResource AccentLight}" Opacity="0.15" />
+            <Ellipse WidthRequest="10" HeightRequest="10" HorizontalOptions="Center" VerticalOptions="Center"
+                     Fill="{StaticResource Accent}" />
+        </Grid>
+
+        <Label Text="{Binding Source={x:Reference Root}, Path=TitleText}" FontSize="20" FontAttributes="Bold"
+               HorizontalTextAlignment="Center"
+               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+
+        <Label Text="{Binding Source={x:Reference Root}, Path=MessageText}" FontSize="15"
+               HorizontalTextAlignment="Center" Margin="0,0,0,16"
+               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+
+        <Border StrokeShape="RoundRectangle 24" Padding="32,10" BackgroundColor="{StaticResource Accent}"
+                IsVisible="{Binding Source={x:Reference Root}, Path=ActionLabel, Converter={StaticResource StringNotEmptyConverter}}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=ActionCommand}" />
+            </Border.GestureRecognizers>
+            <Label Text="{Binding Source={x:Reference Root}, Path=ActionLabel}" TextColor="White" FontAttributes="Bold" FontSize="15" />
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

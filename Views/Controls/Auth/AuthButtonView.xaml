@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="organization_app_starter_maui.Views.Controls.Auth.AuthButtonView"
+             x:Name="Root">
+
+    <Grid>
+        <!-- Primary / destructive variant -->
+        <Border x:Name="SolidBorder" StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="0,16"
+                BackgroundColor="{StaticResource Accent}"
+                IsVisible="{Binding Source={x:Reference Root}, Path=IsSolid}">
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource AccentBrush}" Offset="0,4" Radius="12" Opacity="0.35" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=Command}"
+                                       CommandParameter="{Binding Source={x:Reference Root}, Path=CommandParameter}" />
+            </Border.GestureRecognizers>
+            <Grid>
+                <Label Text="{Binding Source={x:Reference Root}, Path=LabelText}" FontSize="16" FontAttributes="Bold"
+                       TextColor="White" HorizontalOptions="Center"
+                       IsVisible="{Binding Source={x:Reference Root}, Path=IsLoading, Converter={StaticResource InvertedBoolConverter}}" />
+                <ActivityIndicator Color="White" IsRunning="{Binding Source={x:Reference Root}, Path=IsLoading}"
+                                    IsVisible="{Binding Source={x:Reference Root}, Path=IsLoading}" />
+            </Grid>
+        </Border>
+
+        <!-- Ghost variant -->
+        <Label x:Name="GhostLabel" Text="{Binding Source={x:Reference Root}, Path=LabelText}" FontSize="13" FontAttributes="Bold"
+               HorizontalOptions="Center" Padding="0,8"
+               TextColor="{StaticResource Accent}"
+               IsVisible="{Binding Source={x:Reference Root}, Path=IsSolid, Converter={StaticResource InvertedBoolConverter}}">
+            <Label.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=Command}"
+                                       CommandParameter="{Binding Source={x:Reference Root}, Path=CommandParameter}" />
+            </Label.GestureRecognizers>
+        </Label>
+    </Grid>
+</ContentView>

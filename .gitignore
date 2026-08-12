@@ -1,0 +1,19 @@
+# Environment variables
+.env
+
+# .NET Core build folders
+bin/
+obj/
+
+# Common node modules locations
+/node_modules
+/wwwroot/node_modules
+
+### XamarinStudio ###
+*.userprefs
+.packages
+.DS_Store
+
+### AI
+CLAUDE.md
+AGENTS.md

@@ -1,0 +1,26 @@
+﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:organization_app_starter_maui"
+             xmlns:conv="clr-namespace:organization_app_starter_maui.Converters"
+             x:Class="organization_app_starter_maui.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Theme.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:ImageUrlConverter x:Key="ImageUrlConverter" />
+            <conv:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
+            <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <conv:StringEqualsConverter x:Key="StringEqualsConverter" />
+            <conv:AllFalseConverter x:Key="AllFalseConverter" />
+            <conv:RelativeTimeConverter x:Key="RelativeTimeConverter" />
+            <conv:NotificationIconConverter x:Key="NotificationIconConverter" />
+            <conv:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />
+            <conv:IsNullConverter x:Key="IsNullConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
