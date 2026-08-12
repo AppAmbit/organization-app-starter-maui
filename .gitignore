@@ -1,6 +1,10 @@
 # Environment variables
 .env
 
+# MCP server config (contains your personal access token)
+.mcp.json
+!.mcp.json.example
+
 # .NET Core build folders
 bin/
 obj/
