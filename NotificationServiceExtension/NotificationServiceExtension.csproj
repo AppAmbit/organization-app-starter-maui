@@ -27,7 +27,17 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="com.AppAmbit.PushNotifications" Version="4.1.1" />
+		<PackageReference Include="com.AppAmbit.PushNotifications" Version="4.2.2" />
 	</ItemGroup>
+
+	<!-- aps-environment / App Group entitlements can only be signed with a real Apple certificate.
+	     Drop them on simulator builds so the project builds without a developer account.
+	     Device builds keep them. -->
+	<Target Name="_DropEntitlementsForSimulator" BeforeTargets="_DetectSigningIdentity;_CompileEntitlements"
+			Condition="'$(_SdkIsSimulator)' == 'true'">
+		<PropertyGroup>
+			<CodesignEntitlements></CodesignEntitlements>
+		</PropertyGroup>
+	</Target>
 
 </Project>

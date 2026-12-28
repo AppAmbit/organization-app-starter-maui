@@ -1,5 +1,6 @@
 using AppAmbitMaui;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
 using organization_app_starter_maui.Services;
 using organization_app_starter_maui.Services.Helpers;
 using organization_app_starter_maui.ViewModels;
@@ -19,12 +20,24 @@ public static class MauiProgram
         builder
             .UseMauiApp<App>()
             .UseAppAmbit(EnvConfig.AppKey)
+            .ConfigureLifecycleEvents(events =>
+            {
+#if IOS || MACCATALYST
+                AppleSceneLifecycle.Register(events);
+#endif
+            })
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
             });
+
+#if IOS
+        // AuthInputView draws its own border; drop the native UITextField one.
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoNativeBorder",
+            (handler, _) => handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None);
+#endif
 
 #if DEBUG
         builder.Logging.AddDebug();
