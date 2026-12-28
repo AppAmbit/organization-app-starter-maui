@@ -30,7 +30,8 @@ public partial class HomeViewModel : ObservableObject
     [RelayCommand]
     private async Task LoadAsync()
     {
-        IsLoading = true;
+        // Keep showing the current feed while it refreshes.
+        IsLoading = Sections.Count == 0;
         ErrorMessage = null;
 
         try
@@ -42,7 +43,8 @@ public partial class HomeViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            if (Sections.Count == 0)
+                ErrorMessage = ex.Message;
         }
         finally
         {

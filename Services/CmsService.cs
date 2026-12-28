@@ -6,7 +6,7 @@ using organization_app_starter_maui.Services.Helpers;
 
 namespace organization_app_starter_maui.Services;
 
-/// <summary>Wraps `AppAmbit.Cms.Content<T>(collection)` and ports the feed-building
+/// <summary>Wraps `AppAmbit.Cms.Content&lt;T&gt;(collection)` and ports the feed-building
 /// (`HomeScreen.tsx`) and content-block resolution (`ItemDetailScreen.tsx`) logic.</summary>
 public class CmsService
 {
@@ -16,6 +16,8 @@ public class CmsService
     public async Task<List<FeedModel>> GetFeedSectionsAsync(CancellationToken cancellationToken = default)
     {
         await WaitForSdkReadyAsync(cancellationToken);
+        // Do not add GetPerPage() here: with it the API returned the sections without their
+        // `carousel` cards expanded, which leaves every carousel empty.
         var raw = await Cms.Content<JObject>("feed_carousel").GetListAsync(cancellationToken);
         return BuildSections(raw);
     }
@@ -154,7 +156,7 @@ public class CmsService
             Title = NullIfEmpty(ContentBlockParser.ResolveString(raw["title"])),
             Subtitle = NullIfEmpty(ContentBlockParser.ResolveString(raw["subtitle"])),
             Body = NullIfEmpty(ContentBlockParser.ResolveString(raw["body"])),
-            ImageUrl = raw["image_url"] ?? raw["image"],
+            ImageUrl = NullIfJsonNull(raw["image_url"]) ?? raw["image"],
             Badge = NullIfEmpty(ContentBlockParser.ResolveString(raw["badge"])),
             ContentDetailId = NullIfEmpty(detailId ?? string.Empty),
             ContentDetail = contentDetail,
@@ -221,6 +223,8 @@ public class CmsService
         result.AddRange(nonFeatured);
         return result;
     }
+
+    private static JToken? NullIfJsonNull(JToken? token) => token?.Type == JTokenType.Null ? null : token;
 
     private static string? NullIfEmpty(string value) => string.IsNullOrEmpty(value) ? null : value;
 

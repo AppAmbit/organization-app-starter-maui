@@ -68,7 +68,7 @@
                 <!-- Notifications -->
                 <VerticalStackLayout Grid.Column="3" x:Name="Tab3" Spacing="2"
                                      HorizontalOptions="Center" Padding="0,0,0,16">
-                    <Grid WidthRequest="32" HeightRequest="28">
+                    <Grid WidthRequest="32">
                         <Label x:Name="Icon3" Text="&#xE7F4;" FontFamily="MaterialIcons" FontSize="22"
                                HorizontalOptions="Center" VerticalOptions="Center"
                                TextColor="{AppThemeBinding Light={StaticResource TextTertiaryLight}, Dark={StaticResource TextTertiaryDark}}" />

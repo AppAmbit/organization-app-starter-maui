@@ -56,9 +56,13 @@ public partial class PushNotificationService
                     data[pair.Key.ToString() ?? string.Empty] = pair.Value?.ToString() ?? string.Empty;
             }
 
-            await _store.SaveAsync(title, body, imageUrl, data, NotificationSource.Background);
+            long? receivedAt = DateTimeOffset.TryParse((entry["receivedAt"] as NSString)?.ToString(), out var parsed)
+                ? parsed.ToUnixTimeMilliseconds()
+                : null;
+
+            await _store.SaveAsync(title, body, imageUrl, data, NotificationSource.Background, receivedAt);
         }
 
-        NotificationsChanged?.Invoke();
+        NotifyRefresh();
     }
 }

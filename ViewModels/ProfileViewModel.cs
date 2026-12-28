@@ -81,13 +81,13 @@ public partial class ProfileViewModel : ObservableObject, IDisposable
         IsDeleting = true;
         try
         {
-            await _sessionService.DeleteAllUserSessionsAsync(currentUser.Id);
+            // The session token lives on the user row, so this also ends the session.
             await _authService.DeleteUserAsync(currentUser.Id);
 
             await Task.WhenAll(
                 Task.Run(() => _sessionService.ClearLocalSession()),
                 SafeAsync(() => _notificationStore.ClearAsync()),
-                Task.Run(() => _analytics.AccountDeleted(currentUser.Email))
+                Task.Run(() => _analytics.AccountDeleted())
             );
 
             _session.SetUser(null);
