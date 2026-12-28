@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using organization_app_starter_maui.Models;
+using organization_app_starter_maui.Services.Helpers;
 
 namespace organization_app_starter_maui.Services;
 
@@ -62,7 +63,7 @@ public class NotificationStore
         return payload.ToString(Formatting.None);
     }
 
-    public async Task SaveAsync(string? title, string? body, string? imageUrl, IDictionary<string, string>? data, string source)
+    public async Task SaveAsync(string? title, string? body, string? imageUrl, IDictionary<string, string>? data, string source, long? receivedAt = null)
     {
         await _lock.WaitAsync();
         try
@@ -72,7 +73,9 @@ public class NotificationStore
             data ??= new Dictionary<string, string>();
             var signature = BuildSignature(title, body, imageUrl, data);
 
-            var existing = _cache.FirstOrDefault(n => n.Signature == signature);
+            var received = receivedAt ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            var existing = NotificationDedup.FindExisting(_cache, signature, source, received);
             if (existing is not null)
             {
                 if (source == NotificationSource.Opened && !existing.IsRead)
@@ -92,7 +95,7 @@ public class NotificationStore
                 Body = body,
                 ImageUrl = imageUrl,
                 Data = new Dictionary<string, string>(data),
-                ReceivedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                ReceivedAt = received,
                 IsRead = source == NotificationSource.Opened,
                 Source = source,
                 Signature = signature,

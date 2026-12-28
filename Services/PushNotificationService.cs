@@ -8,6 +8,8 @@ namespace organization_app_starter_maui.Services;
 /// from `src/context/NotificationsContext.tsx`.</summary>
 public partial class PushNotificationService
 {
+    private const string UserEnabledKey = "push_user_enabled";
+
     private readonly NotificationStore _store;
     private readonly AnalyticsService _analytics;
     private bool _listenersRegistered;
@@ -18,6 +20,35 @@ public partial class PushNotificationService
     {
         _store = store;
         _analytics = analytics;
+    }
+
+    /// <summary>The user's choice in Notification Settings. Kept separately from the SDK state,
+    /// which is also "disabled" before the permission has ever been requested.</summary>
+    public bool UserEnabled => Preferences.Get(UserEnabledKey, true);
+
+    public void SetUserEnabled(bool enabled)
+    {
+        Preferences.Set(UserEnabledKey, enabled);
+        if (enabled)
+            _ = EnableIfAllowedAsync();
+        else
+            ApplyEnabledState(false);
+    }
+
+    /// <summary>Requests permission and enables push, unless the user opted out.</summary>
+    public async Task EnableIfAllowedAsync()
+    {
+        if (!UserEnabled)
+            return;
+
+        try
+        {
+            await RequestPermissionAndEnableAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Push] Enable failed: {ex.Message}");
+        }
     }
 
     public void RegisterListeners()
@@ -37,7 +68,10 @@ public partial class PushNotificationService
         RegisterPlatformListeners();
     }
 
-    public void NotifyRefresh() => NotificationsChanged?.Invoke();
+    /// <summary>Always raised on the main thread: subscribers update UI, while push
+    /// callbacks may arrive on any thread.</summary>
+    public void NotifyRefresh() =>
+        MainThread.BeginInvokeOnMainThread(() => NotificationsChanged?.Invoke());
 
     public partial void RegisterPlatformListeners();
 
@@ -61,7 +95,7 @@ public partial class PushNotificationService
         try
         {
             await _store.SaveAsync(payload.Title, payload.Body, payload.ImageUrl, payload.Data, source);
-            NotificationsChanged?.Invoke();
+            NotifyRefresh();
         }
         catch (Exception ex)
         {

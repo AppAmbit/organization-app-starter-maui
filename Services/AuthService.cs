@@ -53,7 +53,7 @@ public class AuthService
         if (_initialized)
             return;
 
-        await AppAmbitDb.Execute(
+        var created = await AppAmbitDb.Execute(
             "CREATE TABLE IF NOT EXISTS users (" +
             "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
             "name TEXT NOT NULL, " +
@@ -62,6 +62,10 @@ public class AuthService
             "created_at TEXT NOT NULL, " +
             "token TEXT, " +
             "expires_at TEXT)");
+
+        // The SDK reports failures through HasError instead of throwing.
+        if (created.HasError)
+            throw new Exception($"Could not prepare users table: {created.Error}");
 
         try { await AppAmbitDb.Execute("ALTER TABLE users ADD COLUMN token TEXT"); } catch { }
         try { await AppAmbitDb.Execute("ALTER TABLE users ADD COLUMN expires_at TEXT"); } catch { }
@@ -120,9 +124,12 @@ public class AuthService
     public async Task DeleteUserAsync(int userId)
     {
         await EnsureTableAsync();
-        await AppAmbitDb.From<UserRecord>(Table)
+        var result = await AppAmbitDb.From<UserRecord>(Table)
             .Where("id", userId)
             .Delete();
+
+        if (result.HasError)
+            throw new Exception($"Delete failed: {result.Error}");
     }
 
     public async Task<AuthUser> LoginAsync(string email, string password)
@@ -131,17 +138,16 @@ public class AuthService
 
         var normalizedEmail = email.Trim().ToLowerInvariant();
 
-        UserRecord? user;
-        try
-        {
-            user = await AppAmbitDb.From<UserRecord>(Table)
-                .Where("email", normalizedEmail)
-                .First();
-        }
-        catch (Exception ex)
-        {
-            throw new Exception($"Login failed: {ex.Message}");
-        }
+        // Not From<>().First(): it returns null on a failed request, which would be
+        // reported to the user as wrong credentials.
+        var result = await AppAmbitDb.Execute(
+            $"SELECT * FROM {Table} WHERE email = ? LIMIT 1",
+            new object[] { normalizedEmail });
+
+        if (result.HasError)
+            throw new Exception($"Login failed: {result.Error}");
+
+        var user = result.MapTo<UserRecord>().FirstOrDefault();
 
         if (user is null || user.PasswordHash != HashPassword(password, normalizedEmail))
             throw new InvalidCredentialsException();

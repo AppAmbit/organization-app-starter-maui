@@ -9,36 +9,67 @@ public partial class MainPage : ContentPage
     private readonly IServiceProvider _services;
     private readonly NotificationStore _notificationStore;
     private readonly PushNotificationService _push;
+    private readonly AppSession _session;
     private readonly ContentPage?[] _pages = new ContentPage[6];
     private readonly View?[] _tabViews = new View[6];
     private int _selectedIndex = -1;
     private bool _initialized;
+    private int? _userId;
 
     private Label[] _icons = null!;
     private Label[] _labels = null!;
 
-    public MainPage(IServiceProvider services, NotificationStore notificationStore, PushNotificationService push)
+    public MainPage(IServiceProvider services, NotificationStore notificationStore, PushNotificationService push, AppSession session)
     {
         _services = services;
         _notificationStore = notificationStore;
         _push = push;
+        _session = session;
         InitializeComponent();
         _icons  = [Icon0, Icon1, Icon2, Icon3, Icon4, Icon5];
         _labels = [Label0, Label1, Label2, Label3, Label4, Label5];
-        _push.NotificationsChanged += OnNotificationsChanged;
+
+        // The page is unloaded while a detail page is on top and loaded again on return.
+        Loaded += (_, _) =>
+        {
+            _push.NotificationsChanged -= OnNotificationsChanged;
+            _push.NotificationsChanged += OnNotificationsChanged;
+            RequestSafeAreaUpdate();
+        };
         Unloaded += (_, _) => _push.NotificationsChanged -= OnNotificationsChanged;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
+        // Shell keeps this page alive across logout, so a new user must start on Home.
+        var userId = _session.CurrentUser?.Id;
+        if (!_initialized || userId != _userId)
+        {
+            _userId = userId;
+            SelectTab(0);
+        }
+
         if (!_initialized)
         {
             _initialized = true;
-            SelectTab(0);
-            _ = _services.GetRequiredService<PushNotificationService>().RequestPermissionAndEnableAsync();
+            _ = _push.EnableIfAllowedAsync();
         }
         _ = RefreshNotificationBadgeAsync();
+    }
+
+    /// <summary>Tab content swapped in while this page was detached (e.g. after logging in
+    /// again) misses Android's window insets and would draw under the status bar.</summary>
+    private void RequestSafeAreaUpdate()
+    {
+#if ANDROID
+        Dispatcher.Dispatch(() =>
+        {
+            if (Handler?.PlatformView is Android.Views.View view)
+                AndroidX.Core.View.ViewCompat.RequestApplyInsets(view);
+        });
+#endif
     }
 
     private void OnNotificationsChanged() => _ = RefreshNotificationBadgeAsync();

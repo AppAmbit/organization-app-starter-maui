@@ -153,7 +153,7 @@ public partial class ContentBlockView : ContentView
 
         var label = string.IsNullOrWhiteSpace(block.ButtonText) ? "Tap" : block.ButtonText;
         MauiProgram.Services.GetRequiredService<AnalyticsService>().ResourceOpened(url, label);
-        await Launcher.OpenAsync(url);
+        await LinkLauncher.OpenAsync(url);
     }
 
     private async void OnVideoTapped(object? sender, TappedEventArgs e)
@@ -162,6 +162,6 @@ public partial class ContentBlockView : ContentView
             return;
 
         MauiProgram.Services.GetRequiredService<AnalyticsService>().VideoPlayed(block.BannerVideo);
-        await Launcher.OpenAsync(block.BannerVideo);
+        await LinkLauncher.OpenAsync(block.BannerVideo);
     }
 }

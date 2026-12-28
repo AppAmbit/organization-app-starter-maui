@@ -6,11 +6,11 @@ namespace organization_app_starter_maui.Services;
 /// React Native app (via `AppAmbit.trackEvent`).</summary>
 public class AnalyticsService
 {
-    public void UserLoggedIn(string email) =>
-        Analytics.TrackEvent("User Logged In", new Dictionary<string, string> { ["email"] = email });
+    public void UserLoggedIn() =>
+        Analytics.TrackEvent("User Logged In", new Dictionary<string, string>());
 
-    public void UserRegistered(string email) =>
-        Analytics.TrackEvent("User Registered", new Dictionary<string, string> { ["email"] = email });
+    public void UserRegistered() =>
+        Analytics.TrackEvent("User Registered", new Dictionary<string, string>());
 
     public void UserLoggedOut() =>
         Analytics.TrackEvent("User Logged Out", new Dictionary<string, string>());
@@ -22,8 +22,8 @@ public class AnalyticsService
             ["body"] = body,
         });
 
-    public void AccountDeleted(string email) =>
-        Analytics.TrackEvent("User Deleted Account", new Dictionary<string, string> { ["email"] = email });
+    public void AccountDeleted() =>
+        Analytics.TrackEvent("User Deleted Account", new Dictionary<string, string>());
 
     public void CategorySelected(string category) =>
         Analytics.TrackEvent("Category Selected", new Dictionary<string, string> { ["category"] = category });

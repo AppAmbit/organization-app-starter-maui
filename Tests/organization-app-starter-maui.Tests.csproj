@@ -21,6 +21,8 @@
     <Compile Include="..\Services\ISessionService.cs" Link="Linked\ISessionService.cs" />
     <Compile Include="..\Services\SessionTypes.cs" Link="Linked\SessionTypes.cs" />
     <Compile Include="..\Services\AppSession.cs" Link="Linked\AppSession.cs" />
+    <Compile Include="..\Services\Helpers\NotificationDedup.cs" Link="Linked\NotificationDedup.cs" />
+    <Compile Include="..\Models\StoredNotification.cs" Link="Linked\StoredNotification.cs" />
     <Compile Include="..\Models\AuthUser.cs" Link="Linked\AuthUser.cs" />
   </ItemGroup>
 

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using organization_app_starter_maui.Services;
+using organization_app_starter_maui.Services.Helpers;
 
 namespace organization_app_starter_maui.ViewModels;
 
@@ -42,20 +43,20 @@ public partial class AboutViewModel : ObservableObject
             return;
 
         _analytics.ResourceOpened(link.Url, link.Label);
-        await Launcher.OpenAsync(link.Url);
+        await LinkLauncher.OpenAsync(link.Url);
     }
 
     [RelayCommand]
     private async Task OpenEmailAsync()
     {
         _analytics.ResourceOpened($"mailto:{ContactEmail}", "Email");
-        await Launcher.OpenAsync($"mailto:{ContactEmail}");
+        await LinkLauncher.OpenAsync($"mailto:{ContactEmail}");
     }
 
     [RelayCommand]
     private async Task OpenWebsiteAsync()
     {
         _analytics.ResourceOpened(WebsiteUrl, "Website");
-        await Launcher.OpenAsync(WebsiteUrl);
+        await LinkLauncher.OpenAsync(WebsiteUrl);
     }
 }

@@ -17,6 +17,7 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
     {
         _store = store;
         _push = push;
+        notificationsEnabled = push.UserEnabled;
         _onNotificationsChanged = () => _ = RefreshAsync();
         _push.NotificationsChanged += _onNotificationsChanged;
     }
@@ -38,7 +39,7 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
     private bool settingsVisible;
 
     [ObservableProperty]
-    private bool notificationsEnabled = true;
+    private bool notificationsEnabled;
 
     [RelayCommand]
     private async Task RefreshAsync()
@@ -94,6 +95,6 @@ public partial class NotificationsViewModel : ObservableObject, IDisposable
 
     partial void OnNotificationsEnabledChanged(bool value)
     {
-        _push.ApplyEnabledState(value);
+        _push.SetUserEnabled(value);
     }
 }

@@ -66,7 +66,7 @@ public partial class LoginViewModel : ObservableObject
             var user = await _authService.LoginAsync(Email, Password);
             var session = await _sessionService.CreateSessionAsync(user);
             await _sessionService.SaveSessionLocallyAsync(session);
-            try { _analytics.UserLoggedIn(user.Email); }
+            try { _analytics.UserLoggedIn(); }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Analytics] {ex.Message}"); }
             _session.SetUser(user);
             Reset();
