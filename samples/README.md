@@ -57,8 +57,8 @@ understand the data model or write your own dataset.
    APPAMBIT_KEY_IOS=<your-ios-app-key>
    ```
 
-   > `.env` is embedded as a `MauiAsset` with logical name `.env` and read at runtime by
-   > `Services/Helpers/EnvConfig.cs`. Missing `.env` throws `FileNotFoundException` on launch.
+   > `.env` is embedded as an `EmbeddedResource` with logical name `.env` and read at runtime by
+   > `Services/Helpers/EnvConfig.cs`. Without it the SDK has no app key.
 
 Push notifications are configured separately — see
 [Push notifications setup](../README.md#push-notifications-setup) in the root README.

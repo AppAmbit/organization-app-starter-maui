@@ -108,8 +108,8 @@ between runs.
 
 - Copy `.env.example` first if `.env` does not exist.
 - Set only `APPAMBIT_KEY_ANDROID` and `APPAMBIT_KEY_IOS`.
-- `.env` is embedded as a `MauiAsset` and read at runtime by `Services/Helpers/EnvConfig.cs` — a
-  missing file throws `FileNotFoundException` on launch.
+- `.env` is embedded as an `EmbeddedResource` and read at runtime by `Services/Helpers/EnvConfig.cs` — a
+  missing file leaves the SDK without an app key.
 
 ### Content types
 
@@ -149,8 +149,10 @@ Full explanation in [README.md → Resolve the relations](README.md#step-4--reso
 
 ### Two apps
 
-Content types and entries are per-app. Repeat the content step for the second `app_key` — iOS and
-Android are separate apps.
+Content types are unique per **team**, not per app: creating them again for the second `app_key`
+fails with a "Unique violation". Associate the existing types with the second app in the dashboard.
+Published entries are then visible to every app associated with the type, so do not import the
+dataset twice.
 
 ---
 

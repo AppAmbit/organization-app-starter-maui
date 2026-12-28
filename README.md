@@ -67,7 +67,7 @@ Five steps, about 20 minutes.
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) (or later)
 - MAUI workload: `dotnet workload install maui`
 - **Android**: Android SDK (API 21+), JDK 17+
-- **iOS/Mac Catalyst**: Xcode 16+ on macOS
+- **iOS/Mac Catalyst**: the Xcode version required by your installed .NET iOS workload (27.x for the current .NET 10 one)
 
 ### 1. Install
 
@@ -97,9 +97,9 @@ dotnet restore
    ```
 
 The keys are loaded by [`EnvConfig`](Services/Helpers/EnvConfig.cs) and passed to `.UseAppAmbit(...)`
-in [`MauiProgram.cs`](MauiProgram.cs). `.env` is embedded as a `MauiAsset` with logical name `.env`
-(Android's AAPT would otherwise silently drop a dotfile) — nothing to edit in code, but the app
-**will crash on startup** without this file.
+in [`MauiProgram.cs`](MauiProgram.cs). `.env` is embedded as an `EmbeddedResource` with logical name
+`.env` at build time — nothing to edit in code, but without this file the SDK has no app key, so
+login and content will not work. Rebuild after changing it.
 
 ### 3. Enable Database
 
@@ -268,7 +268,8 @@ Steps:
    `com.companyname.organizationappstartermaui` unless you changed it. **A mismatch here is the usual
    reason push silently never arrives.**
 3. Download `google-services.json` and drop it in `Platforms/Android/` — the `.csproj` wires it up
-   via `<GoogleServicesJson Include="Platforms\Android\google-services.json" />`.
+   via `<GoogleServicesJson Include="Platforms\Android\google-services.json" />`. The file is
+   required: the Android build fails without it.
 4. Rebuild with `dotnet build -f net10.0-android`. The build task reads the file at build time, so a
    hot reload is not enough.
 5. In AppAmbit Dashboard → Push Notifications, add your **FCM Server Key** (or Service Account JSON
@@ -368,7 +369,7 @@ AppAmbit's DBaaS:
 
 | Symptom | Fix |
 | --- | --- |
-| **App crashes on startup** | `.env` is missing — copy `.env.example` and fill in your app keys. |
+| **Login and feed never work** | `.env` is missing or was changed without rebuilding — copy `.env.example` and fill in your app keys. |
 | **Feed is empty** | Content was not imported, or entries are `draft` — only `published` reaches the SDK. See [samples/README.md](samples/README.md). |
 | **A section shows only one card** | `feed_carousel.carousel` is still a single relation. Switch it to a **many** relation in the dashboard. |
 | **Cards render without images** | Expected on a fresh import. Upload art and set `image` / `banner_image` — [Images](samples/README.md#images). |
